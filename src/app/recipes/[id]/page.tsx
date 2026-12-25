@@ -1,0 +1,31 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getRecipe } from "@/lib/recipes";
+import { requireUser } from "@/lib/session";
+
+export default async function RecipePage({ params }: { params: Promise<{ id: string }> }) {
+  const user = await requireUser();
+  const recipe = await getRecipe(user.id, (await params).id);
+  if (!recipe) notFound();
+  return (
+    <article className="space-y-6 wrap-anywhere">
+      <Link href="/recipes" className="link">Back to recipes</Link>
+      <div>
+        <h1 className="text-3xl font-semibold">{recipe.title}</h1>
+        <p className="text-stone-600">Serves {recipe.servings}</p>
+      </div>
+      <section>
+        <h2 className="mb-2 text-xl font-semibold">Ingredients</h2>
+        <ul className="list-disc space-y-1 pl-5">
+          {recipe.ingredients.map((item) => <li key={item.id}>{item.originalText}</li>)}
+        </ul>
+      </section>
+      <section>
+        <h2 className="mb-2 text-xl font-semibold">Steps</h2>
+        <ol className="list-decimal space-y-2 pl-5">
+          {recipe.steps.map((step, index) => <li key={index}>{step}</li>)}
+        </ol>
+      </section>
+    </article>
+  );
+}

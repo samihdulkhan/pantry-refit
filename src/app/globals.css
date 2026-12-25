@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+@layer components {
+  .field { @apply w-full rounded-md border border-stone-400 bg-white px-3 py-2; }
+  .button { @apply inline-block cursor-pointer rounded-md bg-green-800 px-4 py-2 font-medium text-white hover:bg-green-900 disabled:cursor-default disabled:opacity-60; }
+  .link { @apply cursor-pointer text-green-800 underline; }
+}

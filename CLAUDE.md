@@ -1,0 +1,66 @@
+# PantryRefit
+
+## Product
+Import recipes from links or photos, refit them to pantry stock and nutrition goals, and find missing ingredients at nearby stores.
+
+**Target user:** home cooks who want to use what they already have, follow nutrition or allergy restrictions, and buy only what is missing. First area: Poinciana and Kissimmee, Florida.
+
+## Stack
+Next.js (App Router), TypeScript, PostgreSQL, Prisma, Tailwind CSS. Sign-in uses Better Auth; tests use Vitest.
+
+## Architecture
+Full plan: `docs/architecture-plan.md`. If it and this file disagree, ask.
+- One Next.js app. Pages read the database directly; API routes handle changes and outside services.
+- `src/lib` holds the logic, `src/app` holds pages and routes, `prisma` holds the schema, migrations and seed data.
+- All recipe database access goes through `src/lib/recipes.ts`, and every function there takes the signed-in user's ID.
+- A refit is saved as a copy; the original recipe is never changed.
+- Add database tables only in the slice that needs them.
+
+## Build order
+1. Foundation: sign in; type in, save, list and view recipes
+2. Link import with review
+3. Pantry and recipe matching
+4. Shopping list of missing ingredients
+5. Store directory for Poinciana and Kissimmee: Walmart Cypress Parkway, Aldi, Publix and Sprouts, with distance, hours and retailer search links
+6. Photo import with AI vision and a daily limit per user
+7. Nutrition data, rules and warnings
+8. Refit: scale, swap, save as a copy
+9. Use it soon (end of version one)
+10. Live prices, stock and basket comparison
+11. Receipt audits
+12. Cultural adaptation
+
+Build one vertical slice at a time, from screen to database. Do not start the next slice until the user says so.
+
+Do not build ahead: no tables, pages, packages or placeholder code for later slices.
+
+## Rules that must never be broken
+- Never invent nutrition values, prices, or store stock. Each needs a source and a confidence label.
+- Never claim an item is in stock without a source and a last checked time.
+- Every imported recipe must go through user review before it is saved.
+- Private data (recipes, pantry, receipts, photos, nutrition rules) must be tied to the signed-in user. Take the user ID from the session, never from the request.
+- If a record belongs to someone else, respond as if it does not exist (404).
+- Allergy checks use fixed rules, not AI. Unknown ingredients say "can't verify", never "safe".
+- Photo imports need a daily limit per user. Delete uploaded photos after review.
+- Store search covers Florida first. The store directory never claims or hints that an item is in stock; it only links to the retailer's own search.
+
+## Coding rules
+- Keep each change small enough to review as one diff.
+- Keep TypeScript strict. Avoid `any`.
+- Validate all outside input with Zod on the server, even if the form already checks it.
+- Keep the ingredient text the user entered alongside the parsed amounts.
+- Change the database only through Prisma migrations. Never edit a migration that has been pushed.
+- Keep secrets in `.env`, never in git. Add new variables to `.env.example`.
+- Ask before adding a paid service or a large dependency.
+
+## Testing rules
+- Before saying a slice is done, run `npm run check` (lint, types, tests) and `npm run build`. Report failures honestly.
+- Every feature that touches private data needs a test showing another user cannot reach it.
+- Tests use the separate `pantryrefit_test` database, never development data.
+- Tests must not call real outside services. Use saved samples.
+
+## Commands
+- `npm run db:start` starts the local database (leave it running)
+- `npm run db:migrate` applies migrations; `npm run db:seed` loads demo data
+- `npm run dev` starts the app
+- `npm test` runs the tests (the database must be running)
