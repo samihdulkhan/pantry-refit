@@ -2,9 +2,10 @@
 
 Import recipes from links or photos, refit them to pantry stock and nutrition goals, and find missing ingredients at nearby stores.
 
-**Status:** slices 1 and 2 of the [plan](docs/architecture-plan.md). After signing in, you can:
+**Status:** slices 1 to 3 of the [plan](docs/architecture-plan.md). After signing in, you can:
 
 - Add, view, edit and delete recipes, each with an optional picture
+- Import a recipe from a link, then check and correct it before saving. This works on sites that publish schema.org recipe data, and respects `robots.txt`
 - Track what is in your pantry, fridge and freezer, with the soonest expiry first. Items are marked when they expire within 7 days or have already expired (Eastern time)
 
 ## Setup
@@ -34,6 +35,10 @@ You need [Node.js](https://nodejs.org) (the LTS version). PostgreSQL is download
 After getting a newer version, run `npm install`, `npm run db:migrate` and `npm run db:seed`, then restart `npm run dev`. Seeding only adds demo data that is missing.
 
 To use your own PostgreSQL instead, skip step 3, create `pantryrefit` and `pantryrefit_test` databases, and change the two database URLs in `.env`.
+
+## Blocking a site from imports
+
+`robots.txt` doesn't cover a site's written terms. If a site's terms forbid importing, add its address to `src/lib/import/blocked-sites.ts`. Site photos and descriptions are never copied, because they are usually copyrighted.
 
 ## Checks
 

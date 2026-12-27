@@ -7,12 +7,16 @@ import { readUnit, UnitField } from "@/components/unit-field";
 import type { RecipeInput } from "@/lib/recipe-input";
 import { TO_TASTE } from "@/lib/units";
 
-const emptyIngredient = { amount: "", unit: "", name: "" };
+type FormIngredient = RecipeInput["ingredients"][number] & { original?: string; unclear?: boolean };
+type FormValues = Pick<RecipeInput, "title" | "description" | "steps"> & { servings: number | null; ingredients: FormIngredient[] };
 
-/** Adds a recipe, or edits one when given its ID and saved values. */
-export function RecipeForm({ id, initial, savedPhotoUrl = null }: {
+const emptyIngredient: FormIngredient = { amount: "", unit: "", name: "" };
+
+/** Adds a recipe, edits one when given its ID, or reviews an imported one when given its source. */
+export function RecipeForm({ id, initial, source, savedPhotoUrl = null }: {
   id?: string;
-  initial?: RecipeInput;
+  initial?: FormValues;
+  source?: { url: string; servingsText: string };
   savedPhotoUrl?: string | null;
 }) {
   const router = useRouter();
@@ -32,6 +36,8 @@ export function RecipeForm({ id, initial, savedPhotoUrl = null }: {
     const text = (name: string) => String(form.get(name) ?? "").trim();
     const recipe = {
       title: text("title"),
+      description: text("description"),
+      sourceUrl: source?.url,
       servings: Number(text("servings")),
       ingredients: rows.map(({ key }) => ({
         amount: text(`amount-${key}`),
@@ -65,9 +71,22 @@ export function RecipeForm({ id, initial, savedPhotoUrl = null }: {
 
   return (
     <form method="post" onSubmit={submit} className="space-y-6">
-      <h1 className="text-2xl font-semibold">{id ? "Edit recipe" : "Add a recipe"}</h1>
+      <h1 className="text-2xl font-semibold">{id ? "Edit recipe" : source ? "Review recipe" : "Add a recipe"}</h1>
+      {source && (
+        <p>
+          Check this against <a href={source.url} target="_blank" rel="noopener noreferrer" className="link wrap-anywhere">the original page</a>. Nothing is saved until you choose Save recipe.
+        </p>
+      )}
       <label className="block">Title<input name="title" defaultValue={initial?.title} required maxLength={200} className="field" /></label>
-      <label className="block">Servings<input name="servings" type="number" required min={1} max={100} defaultValue={initial?.servings ?? 4} className="field block max-w-28" /></label>
+      <label className="block">Description (optional)<textarea name="description" defaultValue={initial?.description} maxLength={2000} rows={3} className="field" /></label>
+      <div>
+        <label className="block">Servings<input name="servings" type="number" required min={1} max={100} defaultValue={initial ? (initial.servings ?? "") : 4} className="field block max-w-28" /></label>
+        {source && initial?.servings === null && (
+          <p className="text-sm text-stone-600">
+            {source.servingsText ? `The site says: ${source.servingsText}. ` : "The site doesn't say. "}Enter how many it serves.
+          </p>
+        )}
+      </div>
       <PhotoField url={photo === undefined ? savedPhotoUrl : photo} busy={openingPhoto} setBusy={setOpeningPhoto} onChange={setPhoto} />
       <fieldset className="space-y-3">
         <legend className="mb-2 text-xl font-semibold">Ingredients</legend>
@@ -93,7 +112,7 @@ export function RecipeForm({ id, initial, savedPhotoUrl = null }: {
 function IngredientRow({ id, number, initial, onRemove }: {
   id: number;
   number: number;
-  initial: RecipeInput["ingredients"][number];
+  initial: FormIngredient;
   onRemove?: () => void;
 }) {
   const [amount, setAmount] = useState(initial.amount);
@@ -111,6 +130,12 @@ function IngredientRow({ id, number, initial, onRemove }: {
       </div>
       <label className="block text-sm">Ingredient<input name={`name-${id}`} defaultValue={initial.name} required maxLength={200} className="field" /></label>
       <button type="button" className="link mt-5 py-2 text-left disabled:cursor-default disabled:opacity-50" disabled={!onRemove} aria-label={`Remove ingredient ${number}`} onClick={onRemove}>Remove</button>
+      {initial.original && (
+        <p className="col-span-full text-sm text-stone-600 wrap-anywhere">
+          {initial.unclear && <strong className="text-amber-800">Check this line. </strong>}
+          From the site: {initial.original}
+        </p>
+      )}
     </div>
   );
 }

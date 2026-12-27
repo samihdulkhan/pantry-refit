@@ -25,6 +25,8 @@ export function createRecipe(userId: string, input: RecipeInput) {
     data: {
       userId,
       title: input.title,
+      description: input.description || null,
+      sourceUrl: input.sourceUrl,
       servings: input.servings,
       steps: input.steps,
       ingredients: { create: ingredientRows(input.ingredients) },
@@ -56,6 +58,7 @@ export function getRecipePhoto(userId: string, id: string) {
 export function toRecipeInput(recipe: NonNullable<Awaited<ReturnType<typeof getRecipe>>>): RecipeInput {
   return {
     title: recipe.title,
+    description: recipe.description ?? undefined,
     servings: recipe.servings,
     steps: recipe.steps,
     ingredients: recipe.ingredients.map(({ originalText, quantity, unit, name }) => ({
@@ -71,7 +74,13 @@ export function updateRecipe(userId: string, id: string, input: RecipeInput) {
   return db.$transaction(async (tx) => {
     const { count } = await tx.recipe.updateMany({
       where: { id, userId },
-      data: { title: input.title, servings: input.servings, steps: input.steps },
+      data: {
+        title: input.title,
+        // Left out means unchanged; empty means removed.
+        description: input.description === undefined ? undefined : input.description || null,
+        servings: input.servings,
+        steps: input.steps,
+      },
     });
     if (count === 0) return false;
     await tx.recipeIngredient.deleteMany({ where: { recipeId: id } });

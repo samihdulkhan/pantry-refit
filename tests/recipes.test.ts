@@ -131,6 +131,22 @@ describe("editing a recipe", () => {
   });
 });
 
+describe("description and source", () => {
+  it("keeps the source when editing, and can clear the description", async () => {
+    const ana = await signUp("ana");
+    const id = await saveRecipe(ana.cookie, { ...input, description: "Quick.", sourceUrl: "https://example.com/rice" });
+    await change("PATCH", id, ana.cookie, { ...input, sourceUrl: "https://example.com/other" });
+    expect(await getRecipe(ana.id, id)).toMatchObject({ description: "Quick.", sourceUrl: "https://example.com/rice" });
+    await change("PATCH", id, ana.cookie, { ...input, description: "" });
+    expect((await getRecipe(ana.id, id))?.description).toBeNull();
+  });
+
+  it("only accepts website links as the source", async () => {
+    const ana = await signUp("ana");
+    expect((await post({ ...input, sourceUrl: "javascript:alert(1)" }, ana.cookie)).status).toBe(400);
+  });
+});
+
 describe("deleting a recipe", () => {
   it("removes only that recipe and its ingredients", async () => {
     const ana = await signUp("ana");

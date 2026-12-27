@@ -8,10 +8,10 @@
 Version one:
 - **User**, plus the sign-in library's session tables
 - **Ingredient** (shared list): name, aliases, category, grams per ml, grams per piece, USDA food ID, nutrients per 100 g, allergen tags
-- **Recipe**: user, title, servings, steps, source URL, cuisine, `parentRecipeId` (a refit is saved as a copy; the original stays intact)
+- **Recipe**: user, title, description, servings, steps, source URL, cuisine, `parentRecipeId` (a refit is saved as a copy; the original stays intact)
 - **RecipePhoto**: recipe, JPEG data (one optional picture per recipe, kept until the user removes it; separate from import photos)
 - **RecipeIngredient**: recipe, original text, quantity, unit, optional ingredient link, match confidence, optional flag
-- **RecipeImport**: user, type (link/photo), source, raw result, draft JSON, status (processing/needs review/saved/failed), error
+- **RecipeImport**: not used for link import, where the draft stays in the browser until it is saved. Decide in the photo import slice whether it is needed
 - **PantryItem**: user, name, quantity (typed and rounded), unit, location, expiry date. The ingredient link and `isLeftover` are added by the slices that need them
 - **NutritionRule**: user, kind (allergen/avoid/min/max), target (such as peanut or sodium), amount per serving
 - **ShoppingList** and **ShoppingListItem**: ingredient, quantity needed, source recipe, checked
@@ -25,7 +25,7 @@ Later:
 ## 2. Pages
 Version one:
 - `/` landing and sign-in; `/recipes` saved recipes, with a "use it soon" sort
-- `/recipes/import` paste a link or upload a photo; `/recipes/import/[id]` review and correct the draft
+- `/recipes/import` paste a link (later, upload a photo), then review and correct the draft
 - `/recipes/[id]` recipe, pantry match, nutrition; `/recipes/[id]/refit` scale and swap, before/after
 - `/pantry` stock and expiry dates; `/shopping` missing ingredients; `/stores` nearby stores; `/settings` nutrition rules, location and radius
 
@@ -33,7 +33,7 @@ Later: `/stores/compare`, `/receipts`, `/receipts/[id]`
 
 ## 3. API routes
 Version one:
-- `POST /api/imports`, `GET|PATCH /api/imports/[id]`, `POST /api/imports/[id]/confirm`
+- `POST /api/imports` (returns a draft, saves nothing)
 - `POST /api/recipes` (manual entry), `PATCH|DELETE /api/recipes/[id]`, `GET /api/recipes/[id]/photo`
 - `POST /api/recipes/[id]/refit` (preview), `POST /api/recipes/[id]/refit/save`
 - `GET /api/ingredients?q=` (search)
@@ -62,6 +62,7 @@ Each slice works from screen to database, has tests, and is usable before the ne
 ## 5. Risks
 - **Import accuracy:** sites omit recipe data or block requests, and AI can misread "1/2" as "12". Never auto-save; show the original beside the draft; flag low-confidence lines; test against about 30 real links (and photos in slice 6).
 - **Link safety:** a pasted URL could target private servers. Block internal addresses, check redirects, cap size and time.
+- **Site terms:** `robots.txt` can allow what a site's terms forbid. Import one page per request, keep it private with its source link, never copy photos or descriptions, and check major sites' terms before a public launch.
 - **Nutrition data:** "1 cup chopped onion" needs a weight guess. Show totals as estimates, with how many ingredients were counted.
 - **Allergies:** a missed match could hurt someone. Unknown ingredients show "can't verify", never "safe". Fixed rules make this check, not AI.
 - **USDA limits:** 1,000 requests per hour by default, so save each lookup in our database.

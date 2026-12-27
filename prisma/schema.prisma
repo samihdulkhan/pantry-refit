@@ -69,6 +69,9 @@ model Verification {
 model Recipe {
   id          String             @id @default(cuid())
   title       String
+  description String?
+  // The page an imported recipe came from.
+  sourceUrl   String?
   servings    Int
   steps       String[]
   createdAt   DateTime           @default(now())

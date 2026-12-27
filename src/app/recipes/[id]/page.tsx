@@ -16,12 +16,18 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
       <div>
         <h1 className="text-3xl font-semibold">{recipe.title}</h1>
         <p className="text-stone-600">Serves {recipe.servings}</p>
+        {recipe.sourceUrl && (
+          <p className="text-stone-600">
+            From <a href={recipe.sourceUrl} target="_blank" rel="noopener noreferrer" className="link">{new URL(recipe.sourceUrl).hostname}</a>
+          </p>
+        )}
         <div className="mt-4 flex items-center gap-4">
           <Link href={`/recipes/${recipe.id}/edit`} className="button">Edit</Link>
           <DeleteButton url={`/api/recipes/${recipe.id}`} name={recipe.title} returnTo="/recipes" />
         </div>
       </div>
       {photo && <Image src={photo} alt={`Picture of ${recipe.title}`} width={640} height={400} unoptimized className="max-h-96 w-full rounded-md object-cover" />}
+      {recipe.description && <p className="whitespace-pre-line">{recipe.description}</p>}
       <section>
         <h2 className="mb-2 text-xl font-semibold">Ingredients</h2>
         <ul className="list-disc space-y-1 pl-5">

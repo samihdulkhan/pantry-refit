@@ -49,6 +49,9 @@ const photoSchema = z
 
 export const recipeInputSchema = z.object({
   title: z.string().trim().min(1, "Add a title").max(200),
+  description: z.string().trim().max(2000, "Keep the description under 2,000 characters").optional(),
+  // Only used when a recipe is first saved. Editing never changes it.
+  sourceUrl: z.url({ protocol: /^https?$/, error: "The source must be a website link" }).max(2000).optional(),
   servings: z.number("Servings must be a number").int("Servings must be a whole number").min(1, "Servings must be at least 1").max(100),
   ingredients: z.array(ingredientSchema).min(1, "Add at least one ingredient").max(100),
   steps: z.array(z.string().trim().min(1).max(2000)).min(1, "Add at least one step").max(100),

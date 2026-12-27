@@ -13,6 +13,8 @@ Full plan: `docs/architecture-plan.md`. If it and this file disagree, ask.
 - One Next.js app. Pages read the database directly; API routes handle changes and outside services.
 - `src/lib` holds the logic, `src/app` holds pages and routes, `prisma` holds the schema, migrations and seed data.
 - Recipe database access goes through `src/lib/recipes.ts` and pantry access through `src/lib/pantry.ts`. Every function there takes the signed-in user's ID.
+- Link import lives in `src/lib/import`. Fetch outside pages only through `fetchPage`, which blocks internal addresses and respects `robots.txt`. Drafts are not stored until the user saves.
+- Never copy a site's photos or description. Keep unclear ingredient lines whole instead of guessing.
 - Expiry dates have no time. "Today" is Eastern time for now (`src/lib/expiry.ts`).
 - A refit is saved as a copy; the original recipe is never changed.
 - Add database tables only in the slice that needs them.
