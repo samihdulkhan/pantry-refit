@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { displayUnit, TO_TASTE } from "@/lib/units";
 
 /** Reads "2", "1.5", "1/2" or "1 1/2". Returns null if it is anything else. */
 export function parseAmount(text: string): number | null {
@@ -13,6 +14,23 @@ export function parseAmount(text: string): number | null {
   return rounded > 0 && rounded <= 100_000 ? rounded : null;
 }
 
+/** The line shown on the recipe page, such as "1 1/2 cups rice" or "salt to taste". */
+export function ingredientText({ amount, unit, name }: RecipeInput["ingredients"][number]) {
+  if (unit === TO_TASTE) return `${name} ${TO_TASTE}`;
+  return [amount, displayUnit(unit, parseAmount(amount)), name].filter(Boolean).join(" ");
+}
+
+/** Finds the amount as the user typed it ("1/3"), because the saved quantity is rounded (0.333). */
+export function typedAmount(originalText: string, quantity: number | null) {
+  if (quantity === null) return "";
+  // Try "1 1/2" before "1", and only accept text that means the saved quantity.
+  for (const pattern of [/^\d+\s+\d+\/\d+/, /^\d+\/\d+/, /^[\d.]+/]) {
+    const text = pattern.exec(originalText)?.[0];
+    if (text && parseAmount(text) === quantity) return text;
+  }
+  return String(quantity);
+}
+
 const ingredientSchema = z.object({
   amount: z
     .string()
@@ -21,7 +39,7 @@ const ingredientSchema = z.object({
     .refine((text) => text === "" || parseAmount(text) !== null, "Use an amount like 2, 1.5 or 1 1/2"),
   unit: z.string().trim().max(30),
   name: z.string().trim().min(1, "Every ingredient needs a name").max(200),
-});
+}).refine(({ amount, unit }) => unit !== TO_TASTE || amount === "", "Leave the amount empty when the unit is to taste");
 
 export const recipeInputSchema = z.object({
   title: z.string().trim().min(1, "Add a title").max(200),

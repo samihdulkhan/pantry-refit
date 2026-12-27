@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DeleteRecipeButton } from "@/components/delete-recipe-button";
 import { getRecipe } from "@/lib/recipes";
 import { requireUser } from "@/lib/session";
 
@@ -13,6 +14,10 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
       <div>
         <h1 className="text-3xl font-semibold">{recipe.title}</h1>
         <p className="text-stone-600">Serves {recipe.servings}</p>
+        <div className="mt-4 flex items-center gap-4">
+          <Link href={`/recipes/${recipe.id}/edit`} className="button">Edit</Link>
+          <DeleteRecipeButton id={recipe.id} />
+        </div>
       </div>
       <section>
         <h2 className="mb-2 text-xl font-semibold">Ingredients</h2>
