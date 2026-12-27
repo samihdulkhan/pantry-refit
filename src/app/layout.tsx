@@ -17,7 +17,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <header className="border-b border-stone-300 bg-white">
           <div className="mx-auto flex max-w-2xl items-center justify-between gap-4 px-4 py-3">
             <Link href="/" className="text-lg font-semibold">PantryRefit</Link>
-            {user && <SignOutButton />}
+            {user && (
+              <nav className="flex gap-4">
+                <Link href="/recipes" className="link">Recipes</Link>
+                <Link href="/pantry" className="link">Pantry</Link>
+                <SignOutButton />
+              </nav>
+            )}
           </div>
         </header>
         <main className="mx-auto max-w-2xl px-4 py-8">{children}</main>

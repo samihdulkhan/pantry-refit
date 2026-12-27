@@ -2,9 +2,9 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { GET as GET_PHOTO } from "@/app/api/recipes/[id]/photo/route";
 import { DELETE, PATCH } from "@/app/api/recipes/[id]/route";
 import { POST } from "@/app/api/recipes/route";
-import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getRecipe, listRecipes, photoUrl, toRecipeInput } from "@/lib/recipes";
+import { signUp } from "./helpers";
 
 const input = {
   title: "Rice",
@@ -15,16 +15,6 @@ const input = {
   ],
   steps: ["Rinse.", "Simmer."],
 };
-
-/** Creates a real account and returns its session cookie. */
-async function signUp(name: string) {
-  const { headers, response } = await auth.api.signUpEmail({
-    body: { name, email: `${name}@example.com`, password: "test-password" },
-    returnHeaders: true,
-  });
-  const cookie = headers.getSetCookie().map((value) => value.split(";")[0]).join("; ");
-  return { id: response.user.id, cookie };
-}
 
 function post(body: unknown, cookie = "") {
   return POST(new Request("http://localhost:3000/api/recipes", {

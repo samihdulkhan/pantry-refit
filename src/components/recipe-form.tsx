@@ -3,10 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { PhotoField } from "@/components/photo-field";
+import { readUnit, UnitField } from "@/components/unit-field";
 import type { RecipeInput } from "@/lib/recipe-input";
-import { isCustomUnit, TO_TASTE, UNITS } from "@/lib/units";
+import { TO_TASTE } from "@/lib/units";
 
-const CUSTOM = "custom";
 const emptyIngredient = { amount: "", unit: "", name: "" };
 
 /** Adds a recipe, or edits one when given its ID and saved values. */
@@ -35,7 +35,7 @@ export function RecipeForm({ id, initial, savedPhotoUrl = null }: {
       servings: Number(text("servings")),
       ingredients: rows.map(({ key }) => ({
         amount: text(`amount-${key}`),
-        unit: text(`unit-${key}`) === CUSTOM ? text(`custom-unit-${key}`) : text(`unit-${key}`),
+        unit: readUnit(form, `-${key}`),
         name: text(`name-${key}`),
       })),
       steps: text("steps").split("\n").map((step) => step.trim()).filter(Boolean),
@@ -97,7 +97,7 @@ function IngredientRow({ id, number, initial, onRemove }: {
   onRemove?: () => void;
 }) {
   const [amount, setAmount] = useState(initial.amount);
-  const [unit, setUnit] = useState(isCustomUnit(initial.unit) ? CUSTOM : initial.unit);
+  const [unit, setUnit] = useState(initial.unit);
   const toTaste = unit === TO_TASTE;
 
   return (
@@ -106,18 +106,8 @@ function IngredientRow({ id, number, initial, onRemove }: {
         Amount
         <input name={`amount-${id}`} value={toTaste ? "" : amount} onChange={(event) => setAmount(event.target.value)} disabled={toTaste} maxLength={20} placeholder={toTaste ? "" : "1 1/2"} className="field disabled:bg-stone-200" />
       </label>
-      <div className="space-y-2 text-sm">
-        <label className="block">
-          Unit
-          <select name={`unit-${id}`} value={unit} onChange={(event) => setUnit(event.target.value)} className="field h-[2.375rem]">
-            <option value="">No unit</option>
-            {UNITS.map((option) => <option key={option}>{option}</option>)}
-            <option value={CUSTOM}>Custom…</option>
-          </select>
-        </label>
-        {unit === CUSTOM && (
-          <input name={`custom-unit-${id}`} defaultValue={isCustomUnit(initial.unit) ? initial.unit : ""} required maxLength={30} aria-label={`Custom unit for ingredient ${number}`} placeholder="sprigs" className="field" />
-        )}
+      <div className="text-sm">
+        <UnitField initial={initial.unit} suffix={`-${id}`} customLabel={`Custom unit for ingredient ${number}`} onUnitChange={setUnit} />
       </div>
       <label className="block text-sm">Ingredient<input name={`name-${id}`} defaultValue={initial.name} required maxLength={200} className="field" /></label>
       <button type="button" className="link mt-5 py-2 text-left disabled:cursor-default disabled:opacity-50" disabled={!onRemove} aria-label={`Remove ingredient ${number}`} onClick={onRemove}>Remove</button>

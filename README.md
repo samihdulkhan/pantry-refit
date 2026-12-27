@@ -2,7 +2,10 @@
 
 Import recipes from links or photos, refit them to pantry stock and nutrition goals, and find missing ingredients at nearby stores.
 
-**Status:** slice 1 of the [plan](docs/architecture-plan.md). You can sign in and add, view, edit and delete recipes, each with an optional picture.
+**Status:** slices 1 and 2 of the [plan](docs/architecture-plan.md). After signing in, you can:
+
+- Add, view, edit and delete recipes, each with an optional picture
+- Track what is in your pantry, fridge and freezer, with the soonest expiry first. Items are marked when they expire within 7 days or have already expired (Eastern time)
 
 ## Setup
 
@@ -27,6 +30,8 @@ You need [Node.js](https://nodejs.org) (the LTS version). PostgreSQL is download
    npm run dev
    ```
 5. Open http://localhost:3000 and sign in with `demo@example.com` and `demo-password`.
+
+After getting a newer version, run `npm install`, `npm run db:migrate` and `npm run db:seed`, then restart `npm run dev`. Seeding only adds demo data that is missing.
 
 To use your own PostgreSQL instead, skip step 3, create `pantryrefit` and `pantryrefit_test` databases, and change the two database URLs in `.env`.
 

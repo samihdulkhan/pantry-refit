@@ -1,6 +1,6 @@
 # PantryRefit architecture plan
 
-**Recommendation:** version one covers import (link or photo) → review → save → pantry → shopping list → nearby store directory → nutrition → refit. Live store prices and stock, basket comparison, cultural adaptation and receipt audits come later.
+**Recommendation:** version one covers recipes → pantry → import (link or photo) with review → shopping list → nearby store directory → nutrition → refit. Live store prices and stock, basket comparison, cultural adaptation and receipt audits come later.
 
 **Shape:** one Next.js app. Pages read the database directly; the API routes below handle changes and outside services. Every query is limited to the signed-in user.
 
@@ -12,7 +12,7 @@ Version one:
 - **RecipePhoto**: recipe, JPEG data (one optional picture per recipe, kept until the user removes it; separate from import photos)
 - **RecipeIngredient**: recipe, original text, quantity, unit, optional ingredient link, match confidence, optional flag
 - **RecipeImport**: user, type (link/photo), source, raw result, draft JSON, status (processing/needs review/saved/failed), error
-- **PantryItem**: user, ingredient, quantity, unit, location, expiry date, `isLeftover`
+- **PantryItem**: user, name, quantity (typed and rounded), unit, location, expiry date. The ingredient link and `isLeftover` are added by the slices that need them
 - **NutritionRule**: user, kind (allergen/avoid/min/max), target (such as peanut or sodium), amount per serving
 - **ShoppingList** and **ShoppingListItem**: ingredient, quantity needed, source recipe, checked
 - **Store** (directory only): name, chain, address, latitude/longitude, hours, search link template, source, last checked time
@@ -47,9 +47,9 @@ Later: `POST /api/baskets/compare`, `POST /api/recipes/[id]/adapt`, `POST /api/r
 ## 4. Build order
 Each slice works from screen to database, has tests, and is usable before the next begins.
 1. **Foundation:** sign in, type in a recipe by hand, save it, view it
-2. **Link import:** read the page's built-in recipe data (schema.org), then review and save
-3. **Pantry:** add stock, match it to a recipe, show have / missing / unsure
-4. **Shopping list:** send missing ingredients to a list, check them off
+2. **Pantry:** add, edit and delete stock; soonest expiry first, with expired and expiring labels
+3. **Link import:** read the page's built-in recipe data (schema.org), then review and save
+4. **Shopping list:** match pantry stock to a recipe, show have / missing / unsure, send missing ingredients to a list, check them off
 5. **Store directory:** Walmart Cypress Parkway, Aldi, Publix and Sprouts around Poinciana and Kissimmee, Florida. Show distance, hours, and retailer search links for missing ingredients. No price or stock claims
 6. **Photo import:** an AI vision model fills the same review screen, with a daily limit per user; photos are deleted after review
 7. **Nutrition:** USDA data, rules, warnings on recipes

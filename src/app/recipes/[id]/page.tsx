@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DeleteRecipeButton } from "@/components/delete-recipe-button";
+import { DeleteButton } from "@/components/delete-button";
 import { getRecipe, photoUrl } from "@/lib/recipes";
 import { requireUser } from "@/lib/session";
 
@@ -18,7 +18,7 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
         <p className="text-stone-600">Serves {recipe.servings}</p>
         <div className="mt-4 flex items-center gap-4">
           <Link href={`/recipes/${recipe.id}/edit`} className="button">Edit</Link>
-          <DeleteRecipeButton id={recipe.id} />
+          <DeleteButton url={`/api/recipes/${recipe.id}`} name={recipe.title} returnTo="/recipes" />
         </div>
       </div>
       {photo && <Image src={photo} alt={`Picture of ${recipe.title}`} width={640} height={400} unoptimized className="max-h-96 w-full rounded-md object-cover" />}

@@ -12,15 +12,16 @@ Next.js (App Router), TypeScript, PostgreSQL, Prisma, Tailwind CSS. Sign-in uses
 Full plan: `docs/architecture-plan.md`. If it and this file disagree, ask.
 - One Next.js app. Pages read the database directly; API routes handle changes and outside services.
 - `src/lib` holds the logic, `src/app` holds pages and routes, `prisma` holds the schema, migrations and seed data.
-- All recipe database access goes through `src/lib/recipes.ts`, and every function there takes the signed-in user's ID.
+- Recipe database access goes through `src/lib/recipes.ts` and pantry access through `src/lib/pantry.ts`. Every function there takes the signed-in user's ID.
+- Expiry dates have no time. "Today" is Eastern time for now (`src/lib/expiry.ts`).
 - A refit is saved as a copy; the original recipe is never changed.
 - Add database tables only in the slice that needs them.
 
 ## Build order
 1. Foundation: sign in; type in, save, list and view recipes
-2. Link import with review
-3. Pantry and recipe matching
-4. Shopping list of missing ingredients
+2. Pantry stock with expiry dates
+3. Link import with review
+4. Recipe matching, then a shopping list of missing ingredients
 5. Store directory for Poinciana and Kissimmee: Walmart Cypress Parkway, Aldi, Publix and Sprouts, with distance, hours and retailer search links
 6. Photo import with AI vision and a daily limit per user
 7. Nutrition data, rules and warnings

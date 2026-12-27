@@ -1,6 +1,9 @@
 import "dotenv/config";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { addDays, today } from "@/lib/expiry";
+import { createPantryItem } from "@/lib/pantry";
+import { pantryInputSchema } from "@/lib/pantry-input";
 import { recipeInputSchema } from "@/lib/recipe-input";
 import { createRecipe } from "@/lib/recipes";
 
@@ -41,6 +44,15 @@ const recipes = [
   },
 ];
 
+// Expiry dates count from the day the demo data is loaded.
+const pantry = [
+  { name: "Spinach", quantity: "1", unit: "package", location: "FRIDGE", expiresInDays: -1 },
+  { name: "Eggs", quantity: "6", unit: "", location: "FRIDGE", expiresInDays: 3 },
+  { name: "Shredded cheese", quantity: "8", unit: "oz", location: "FRIDGE", expiresInDays: 21 },
+  { name: "Frozen corn", quantity: "1 1/2", unit: "lb", location: "FREEZER", expiresInDays: 180 },
+  { name: "Long-grain rice", quantity: "2", unit: "lb", location: "PANTRY", expiresInDays: null },
+];
+
 async function main() {
   // The demo password is public, so this account must only exist on a local database.
   const host = new URL(process.env.DATABASE_URL ?? "").hostname;
@@ -51,6 +63,12 @@ async function main() {
 
   if ((await db.recipe.count({ where: { userId } })) === 0) {
     for (const recipe of recipes) await createRecipe(userId, recipeInputSchema.parse(recipe));
+  }
+  if ((await db.pantryItem.count({ where: { userId } })) === 0) {
+    for (const { expiresInDays, ...item } of pantry) {
+      const expiresOn = expiresInDays === null ? null : addDays(today(), expiresInDays);
+      await createPantryItem(userId, pantryInputSchema.parse({ ...item, expiresOn }));
+    }
   }
   console.log(`Demo data is ready. Sign in as ${demo.email} with password ${demo.password}`);
 }
