@@ -1,9 +1,10 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { GET as GET_PHOTO } from "@/app/api/recipes/[id]/photo/route";
 import { DELETE, PATCH } from "@/app/api/recipes/[id]/route";
 import { POST } from "@/app/api/recipes/route";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { getRecipe, getRecipeInput, listRecipes } from "@/lib/recipes";
+import { getRecipe, listRecipes, photoUrl, toRecipeInput } from "@/lib/recipes";
 
 const input = {
   title: "Rice",
@@ -40,6 +41,11 @@ function change(method: "PATCH" | "DELETE", id: string, cookie = "", body: unkno
     body: JSON.stringify(body),
   });
   return (method === "PATCH" ? PATCH : DELETE)(request, { params: Promise.resolve({ id }) });
+}
+
+async function getRecipeInput(userId: string, id: string) {
+  const recipe = await getRecipe(userId, id);
+  return recipe && toRecipeInput(recipe);
 }
 
 async function saveRecipe(cookie: string, body: unknown = input): Promise<string> {
@@ -156,5 +162,64 @@ describe.each(["PATCH", "DELETE"] as const)("%s ownership", (method) => {
     expect((await change(method, id, "", edited)).status).toBe(401);
     expect(await getRecipeInput(ana.id, id)).toEqual(input);
     expect(await getRecipeInput(ben.id, id)).toBeNull();
+  });
+});
+
+describe("recipe pictures", () => {
+  // Only the first bytes are checked, so these stand in for real JPEG files.
+  const jpeg = (text: string) => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.from(text)]);
+  const first = jpeg("first");
+  const second = jpeg("second");
+  const withPhoto = (photo: Buffer | null) => ({ ...input, photo: photo?.toString("base64") ?? null });
+  const getPhoto = (id: string, cookie = "", headers = {}) =>
+    GET_PHOTO(new Request(`http://localhost:3000/api/recipes/${id}/photo`, { headers: { cookie, ...headers } }), { params: Promise.resolve({ id }) });
+  const bytes = async (response: Response) => Buffer.from(await response.arrayBuffer());
+
+  it("saves, keeps, replaces and removes a picture", async () => {
+    const ana = await signUp("ana");
+    const id = await saveRecipe(ana.cookie, withPhoto(first));
+    const saved = await getPhoto(id, ana.cookie);
+    expect(saved.headers.get("content-type")).toBe("image/jpeg");
+    expect(await bytes(saved)).toEqual(first);
+    expect((await getPhoto(id, ana.cookie, { "if-none-match": saved.headers.get("etag") })).status).toBe(304);
+
+    await change("PATCH", id, ana.cookie, input);
+    expect(await bytes(await getPhoto(id, ana.cookie))).toEqual(first);
+
+    const oldUrl = photoUrl((await listRecipes(ana.id))[0]);
+    await change("PATCH", id, ana.cookie, withPhoto(second));
+    expect(await bytes(await getPhoto(id, ana.cookie))).toEqual(second);
+    expect(photoUrl((await listRecipes(ana.id))[0])).not.toBe(oldUrl);
+
+    await change("PATCH", id, ana.cookie, withPhoto(null));
+    expect((await getPhoto(id, ana.cookie)).status).toBe(404);
+    expect(photoUrl((await listRecipes(ana.id))[0])).toBeNull();
+  });
+
+  it("deletes the picture with its recipe", async () => {
+    const ana = await signUp("ana");
+    const id = await saveRecipe(ana.cookie, withPhoto(first));
+    await change("DELETE", id, ana.cookie);
+    expect(await db.recipePhoto.count()).toBe(0);
+  });
+
+  it("hides the picture from other users and signed-out visitors, who cannot change it", async () => {
+    const ana = await signUp("ana");
+    const ben = await signUp("ben");
+    const id = await saveRecipe(ana.cookie, withPhoto(first));
+    expect((await getPhoto(id, ben.cookie)).status).toBe(404);
+    expect((await getPhoto(id)).status).toBe(401);
+    expect((await change("PATCH", id, ben.cookie, withPhoto(second))).status).toBe(404);
+    expect((await change("PATCH", id, ben.cookie, withPhoto(null))).status).toBe(404);
+    expect(await bytes(await getPhoto(id, ana.cookie))).toEqual(first);
+  });
+
+  it.each([
+    ["a file that is not a JPEG", Buffer.from("<svg></svg>")],
+    ["a picture that is too large", jpeg("x".repeat(3_000_000))],
+  ])("rejects %s", async (_name, photo) => {
+    const ana = await signUp("ana");
+    expect((await post(withPhoto(photo), ana.cookie)).status).toBe(400);
+    expect(await db.recipe.count()).toBe(0);
   });
 });

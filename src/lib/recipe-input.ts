@@ -41,11 +41,19 @@ const ingredientSchema = z.object({
   name: z.string().trim().min(1, "Every ingredient needs a name").max(200),
 }).refine(({ amount, unit }) => unit !== TO_TASTE || amount === "", "Leave the amount empty when the unit is to taste");
 
+// JPEG files start with the bytes FF D8 FF, which is "/9j/" in base64.
+const photoSchema = z
+  .string()
+  .max(3_000_000, "That picture is too large")
+  .refine((text) => text.startsWith("/9j/") && z.base64().safeParse(text).success, "That picture could not be read");
+
 export const recipeInputSchema = z.object({
   title: z.string().trim().min(1, "Add a title").max(200),
   servings: z.number("Servings must be a number").int("Servings must be a whole number").min(1, "Servings must be at least 1").max(100),
   ingredients: z.array(ingredientSchema).min(1, "Add at least one ingredient").max(100),
   steps: z.array(z.string().trim().min(1).max(2000)).min(1, "Add at least one step").max(100),
+  // A base64 JPEG. Leave it out to keep the saved picture, or send null to remove it.
+  photo: photoSchema.nullable().optional(),
 });
 
 export type RecipeInput = z.infer<typeof recipeInputSchema>;

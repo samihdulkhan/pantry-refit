@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { PhotoField } from "@/components/photo-field";
 import type { RecipeInput } from "@/lib/recipe-input";
 import { isCustomUnit, TO_TASTE, UNITS } from "@/lib/units";
 
@@ -9,12 +10,19 @@ const CUSTOM = "custom";
 const emptyIngredient = { amount: "", unit: "", name: "" };
 
 /** Adds a recipe, or edits one when given its ID and saved values. */
-export function RecipeForm({ id, initial }: { id?: string; initial?: RecipeInput }) {
+export function RecipeForm({ id, initial, savedPhotoUrl = null }: {
+  id?: string;
+  initial?: RecipeInput;
+  savedPhotoUrl?: string | null;
+}) {
   const router = useRouter();
   const [rows, setRows] = useState(() =>
     (initial?.ingredients ?? [emptyIngredient]).map((ingredient, key) => ({ key, ingredient })),
   );
   const nextKey = useRef(rows.length);
+  // A new picture as a data URL, null once removed, or undefined if untouched.
+  const [photo, setPhoto] = useState<string | null>();
+  const [openingPhoto, setOpeningPhoto] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -31,6 +39,8 @@ export function RecipeForm({ id, initial }: { id?: string; initial?: RecipeInput
         name: text(`name-${key}`),
       })),
       steps: text("steps").split("\n").map((step) => step.trim()).filter(Boolean),
+      // The server wants only the base64 part of the data URL.
+      photo: photo ? photo.slice(photo.indexOf(",") + 1) : photo,
     };
     setBusy(true);
     setError("");
@@ -58,6 +68,7 @@ export function RecipeForm({ id, initial }: { id?: string; initial?: RecipeInput
       <h1 className="text-2xl font-semibold">{id ? "Edit recipe" : "Add a recipe"}</h1>
       <label className="block">Title<input name="title" defaultValue={initial?.title} required maxLength={200} className="field" /></label>
       <label className="block">Servings<input name="servings" type="number" required min={1} max={100} defaultValue={initial?.servings ?? 4} className="field block max-w-28" /></label>
+      <PhotoField url={photo === undefined ? savedPhotoUrl : photo} busy={openingPhoto} setBusy={setOpeningPhoto} onChange={setPhoto} />
       <fieldset className="space-y-3">
         <legend className="mb-2 text-xl font-semibold">Ingredients</legend>
         <p className="text-sm text-stone-600">For things like salt, choose to taste as the unit.</p>
@@ -74,7 +85,7 @@ export function RecipeForm({ id, initial }: { id?: string; initial?: RecipeInput
       </fieldset>
       <label className="block">Steps, one per line<textarea name="steps" defaultValue={initial?.steps.join("\n")} required rows={6} className="field" /></label>
       {error && <p role="alert" className="text-red-700">{error}</p>}
-      <button className="button" disabled={busy}>{busy ? "Saving…" : id ? "Save changes" : "Save recipe"}</button>
+      <button className="button" disabled={busy || openingPhoto}>{busy ? "Saving…" : id ? "Save changes" : "Save recipe"}</button>
     </form>
   );
 }

@@ -2,7 +2,7 @@
 
 Import recipes from links or photos, refit them to pantry stock and nutrition goals, and find missing ingredients at nearby stores.
 
-**Status:** slice 1 of the [plan](docs/architecture-plan.md). You can sign in and type in, save, list and view recipes.
+**Status:** slice 1 of the [plan](docs/architecture-plan.md). You can sign in and add, view, edit and delete recipes, each with an optional picture.
 
 ## Setup
 

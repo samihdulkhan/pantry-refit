@@ -13,6 +13,13 @@ function ingredientRows(ingredients: RecipeInput["ingredients"]) {
   }));
 }
 
+const photoVersion = { select: { updatedAt: true } };
+
+/** The picture's address, which changes with the picture so an old copy is never shown. */
+export function photoUrl(recipe: { id: string; photo: { updatedAt: Date } | null }) {
+  return recipe.photo && `/api/recipes/${recipe.id}/photo?v=${recipe.photo.updatedAt.getTime()}`;
+}
+
 export function createRecipe(userId: string, input: RecipeInput) {
   return db.recipe.create({
     data: {
@@ -21,6 +28,7 @@ export function createRecipe(userId: string, input: RecipeInput) {
       servings: input.servings,
       steps: input.steps,
       ingredients: { create: ingredientRows(input.ingredients) },
+      photo: input.photo ? { create: { data: Buffer.from(input.photo, "base64") } } : undefined,
     },
   });
 }
@@ -29,21 +37,23 @@ export function listRecipes(userId: string) {
   return db.recipe.findMany({
     where: { userId },
     orderBy: { createdAt: "desc" },
-    select: { id: true, title: true, servings: true, _count: { select: { ingredients: true } } },
+    select: { id: true, title: true, servings: true, photo: photoVersion, _count: { select: { ingredients: true } } },
   });
 }
 
 export function getRecipe(userId: string, id: string) {
   return db.recipe.findFirst({
     where: { id, userId },
-    include: { ingredients: { orderBy: { position: "asc" } } },
+    include: { photo: photoVersion, ingredients: { orderBy: { position: "asc" } } },
   });
 }
 
+export function getRecipePhoto(userId: string, id: string) {
+  return db.recipePhoto.findFirst({ where: { recipeId: id, recipe: { userId } } });
+}
+
 /** The recipe in the shape the form uses, for editing. */
-export async function getRecipeInput(userId: string, id: string): Promise<RecipeInput | null> {
-  const recipe = await getRecipe(userId, id);
-  if (!recipe) return null;
+export function toRecipeInput(recipe: NonNullable<Awaited<ReturnType<typeof getRecipe>>>): RecipeInput {
   return {
     title: recipe.title,
     servings: recipe.servings,
@@ -68,11 +78,16 @@ export function updateRecipe(userId: string, id: string, input: RecipeInput) {
     await tx.recipeIngredient.createMany({
       data: ingredientRows(input.ingredients).map((row) => ({ ...row, recipeId: id })),
     });
+    if (input.photo === null) await tx.recipePhoto.deleteMany({ where: { recipeId: id } });
+    if (input.photo) {
+      const data = Buffer.from(input.photo, "base64");
+      await tx.recipePhoto.upsert({ where: { recipeId: id }, create: { recipeId: id, data }, update: { data } });
+    }
     return true;
   });
 }
 
-/** Returns false if the user has no such recipe. The database removes its ingredients too. */
+/** Returns false if the user has no such recipe. The database removes its ingredients and picture too. */
 export async function deleteRecipe(userId: string, id: string) {
   const { count } = await db.recipe.deleteMany({ where: { id, userId } });
   return count > 0;

@@ -75,8 +75,18 @@ model Recipe {
   userId      String
   user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   ingredients RecipeIngredient[]
+  photo       RecipePhoto?
 
   @@index([userId, createdAt])
+}
+
+// Kept apart from Recipe so listing recipes never loads the pictures.
+model RecipePhoto {
+  recipeId  String   @id
+  recipe    Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  // Always a JPEG.
+  data      Bytes
+  updatedAt DateTime @updatedAt
 }
 
 model RecipeIngredient {

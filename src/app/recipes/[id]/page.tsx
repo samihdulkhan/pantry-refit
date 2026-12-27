@@ -1,13 +1,15 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DeleteRecipeButton } from "@/components/delete-recipe-button";
-import { getRecipe } from "@/lib/recipes";
+import { getRecipe, photoUrl } from "@/lib/recipes";
 import { requireUser } from "@/lib/session";
 
 export default async function RecipePage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
   const recipe = await getRecipe(user.id, (await params).id);
   if (!recipe) notFound();
+  const photo = photoUrl(recipe);
   return (
     <article className="space-y-6 wrap-anywhere">
       <Link href="/recipes" className="link">Back to recipes</Link>
@@ -19,6 +21,7 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
           <DeleteRecipeButton id={recipe.id} />
         </div>
       </div>
+      {photo && <Image src={photo} alt={`Picture of ${recipe.title}`} width={640} height={400} unoptimized className="max-h-96 w-full rounded-md object-cover" />}
       <section>
         <h2 className="mb-2 text-xl font-semibold">Ingredients</h2>
         <ul className="list-disc space-y-1 pl-5">

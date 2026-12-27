@@ -9,6 +9,7 @@ Version one:
 - **User**, plus the sign-in library's session tables
 - **Ingredient** (shared list): name, aliases, category, grams per ml, grams per piece, USDA food ID, nutrients per 100 g, allergen tags
 - **Recipe**: user, title, servings, steps, source URL, cuisine, `parentRecipeId` (a refit is saved as a copy; the original stays intact)
+- **RecipePhoto**: recipe, JPEG data (one optional picture per recipe, kept until the user removes it; separate from import photos)
 - **RecipeIngredient**: recipe, original text, quantity, unit, optional ingredient link, match confidence, optional flag
 - **RecipeImport**: user, type (link/photo), source, raw result, draft JSON, status (processing/needs review/saved/failed), error
 - **PantryItem**: user, ingredient, quantity, unit, location, expiry date, `isLeftover`
@@ -33,7 +34,7 @@ Later: `/stores/compare`, `/receipts`, `/receipts/[id]`
 ## 3. API routes
 Version one:
 - `POST /api/imports`, `GET|PATCH /api/imports/[id]`, `POST /api/imports/[id]/confirm`
-- `POST /api/recipes` (manual entry), `PATCH|DELETE /api/recipes/[id]`
+- `POST /api/recipes` (manual entry), `PATCH|DELETE /api/recipes/[id]`, `GET /api/recipes/[id]/photo`
 - `POST /api/recipes/[id]/refit` (preview), `POST /api/recipes/[id]/refit/save`
 - `GET /api/ingredients?q=` (search)
 - `POST /api/pantry`, `PATCH|DELETE /api/pantry/[id]`
