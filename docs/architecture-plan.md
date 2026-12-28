@@ -15,8 +15,8 @@ Version one:
 - **PantryItem**: user, name, quantity (typed and rounded), unit, location, expiry date. The ingredient link and `isLeftover` are added by the slices that need them
 - **NutritionRule**: user, kind (allergen/avoid/min/max), target (such as peanut or sodium), amount per serving
 - **ShoppingItem**: user, name, amount, unit, note, source recipe, checked. One list per user, so there is no separate list table
-- **Store** (directory only): name, chain, address, latitude/longitude, hours, search link template, source, last checked time
-- **User** additions with the store slice: ZIP code or location, search radius in miles
+- **User** additions with the store slice: last ZIP code and search radius in miles. An exact location is never saved
+- No **Store** table: the directory is files in the project (`src/data`), from OpenStreetMap and the US Census, with hours checked by hand for local stores
 
 Later:
 - **StoreProduct**, **PriceSnapshot** (price, stock status, source, time checked)
@@ -40,7 +40,7 @@ Version one:
 - `POST /api/pantry`, `PATCH|DELETE /api/pantry/[id]`
 - `PUT /api/nutrition-rules`
 - `POST /api/shopping-list/from-recipe`, `PATCH|DELETE /api/shopping-list/items/[id]`, `DELETE /api/shopping-list/checked`
-- `GET /api/stores/nearby` (location + miles)
+- `POST /api/stores/nearby` (ZIP code or location, plus miles; a POST keeps locations out of logs), `DELETE /api/stores/saved-zip`
 
 Later: `POST /api/baskets/compare`, `POST /api/recipes/[id]/adapt`, `POST /api/receipts`, `PATCH /api/receipts/[id]`
 

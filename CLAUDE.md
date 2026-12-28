@@ -17,6 +17,7 @@ Full plan: `docs/architecture-plan.md`. If it and this file disagree, ask.
 - Never copy a site's photos or description. Keep unclear ingredient lines whole instead of guessing.
 - Pantry matching (`src/lib/matching.ts`) uses fixed rules. Convert only volume to volume or weight to weight, and show it; flag everything else. Similar names are pointed out, never counted.
 - Shopping list access goes through `src/lib/shopping-list.ts`, with the signed-in user's ID. Ticking an item never changes the pantry.
+- The store directory is files in `src/data`, not a table. Store search is `src/lib/stores.ts`. Show hours only from `checked-stores.ts`, each with a source and date. Never save or log an exact location.
 - Expiry dates have no time. "Today" is Eastern time for now (`src/lib/expiry.ts`).
 - A refit is saved as a copy; the original recipe is never changed.
 - Add database tables only in the slice that needs them.

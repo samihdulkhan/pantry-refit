@@ -123,6 +123,7 @@ describe("ingredient names", () => {
     ["Long grain rice", "long-grain rice"],
     ["Olive oil", "olive oil ($0.10)"],
     ["Black beans", "black beans, drained and rinsed"],
+    ["Salt", "salt to taste"],
   ])("treats %s and %s as the same", (a, b) => expect(nameKey(a)).toBe(nameKey(b)));
 
   it.each([

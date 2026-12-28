@@ -21,6 +21,7 @@ export default async function ShoppingPage() {
       {items.length === 0 && (
         <p>Nothing to buy yet. Open one of <Link href="/recipes" className="link">your recipes</Link> and add what is missing.</p>
       )}
+      {items.some((item) => !item.checked) && <p className="mb-6"><Link href="/stores" className="link">Find nearby stores</Link></p>}
       <div className="space-y-6">
         {[...groups].map(([recipeId, group]) => (
           <section key={recipeId}>

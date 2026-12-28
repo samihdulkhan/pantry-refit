@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { today } from "@/lib/expiry";
-import { matchPantry } from "@/lib/matching";
+import { matchPantry, nameKey, productName } from "@/lib/matching";
 import { listPantryItems } from "@/lib/pantry";
 import { getRecipe, toRecipeInput } from "@/lib/recipes";
 
@@ -49,6 +49,12 @@ export function listShoppingItems(userId: string) {
     orderBy: [{ createdAt: "asc" }, { position: "asc" }, { id: "asc" }],
     include: { recipe: { select: { title: true } } },
   });
+}
+
+/** What to look for in a store: each unticked item once, without preparation words. */
+export async function listSearchTerms(userId: string) {
+  const items = await db.shoppingItem.findMany({ where: { userId, checked: false }, orderBy: [{ createdAt: "asc" }, { position: "asc" }, { id: "asc" }], select: { name: true } });
+  return [...new Map(items.map(({ name }) => [nameKey(name), productName(name)])).values()].filter(Boolean);
 }
 
 export function countItemsFromRecipe(userId: string, recipeId: string) {

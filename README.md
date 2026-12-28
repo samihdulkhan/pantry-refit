@@ -2,13 +2,14 @@
 
 Import recipes from links or photos, refit them to pantry stock and nutrition goals, and find missing ingredients at nearby stores.
 
-**Status:** slices 1 to 4 of the [plan](docs/architecture-plan.md). After signing in, you can:
+**Status:** slices 1 to 5 of the [plan](docs/architecture-plan.md). After signing in, you can:
 
 - Add, view, edit and delete recipes, each with an optional picture
 - Import a recipe from a link, then check and correct it before saving. This works on sites that publish schema.org recipe data, and respects `robots.txt`
 - Track what is in your pantry, fridge and freezer, with the soonest expiry first. Items are marked when they expire within 7 days or have already expired (Eastern time)
 - See what you have, partly have or are missing for each recipe
 - Send missing ingredients and shortfalls to a shopping list, and tick them off
+- Find Walmart, Aldi, Publix and Sprouts stores near a Florida ZIP code or your location, with links that search each chain's own site for your list
 
 ## How pantry matching works
 
@@ -45,6 +46,15 @@ You need [Node.js](https://nodejs.org) (the LTS version). PostgreSQL is download
 After getting a newer version, run `npm install`, `npm run db:migrate` and `npm run db:seed`, then restart `npm run dev`. Seeding only adds demo data that is missing.
 
 To use your own PostgreSQL instead, skip step 3, create `pantryrefit` and `pantryrefit_test` databases, and change the two database URLs in `.env`.
+
+## Store directory
+
+The app never knows prices or what is in stock. It only links to each chain's own website.
+
+- **Stores** are in `src/data/stores.json`, from [OpenStreetMap](https://www.openstreetmap.org/copyright) (© OpenStreetMap contributors, [ODbL](https://opendatacommons.org/licenses/odbl/) license). To refresh them, run `npm run stores:update`, then `npm test`, and look over the changes.
+- **Hours and missing stores** are in `src/data/checked-stores.ts`. Hours only show for stores checked by hand on the chain's own website, with the date. OpenStreetMap's hours are not used, because several were wrong.
+- **ZIP codes** are in `src/data/florida-zips.json`, from the US Census Bureau's 2026 ZIP Code Tabulation Areas. PO box ZIP codes are not included.
+- **Privacy:** the last ZIP code and distance are saved to the account until the user forgets them. An exact location is used for one search and never saved.
 
 ## Blocking a site from imports
 

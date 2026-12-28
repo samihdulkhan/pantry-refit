@@ -30,17 +30,22 @@ function singular(word: string) {
   return word.endsWith("s") ? word.slice(0, -1) : word;
 }
 
-/** "Onions, finely chopped" and "onion" both become "onion". Any other difference is kept. */
-export function nameKey(name: string) {
-  const [first, ...rest] = name
-    .toLowerCase()
-    .replace(/’/g, "'")
+/** The ingredient without a site's price, preparation words or "to taste", such as "Onions" for "Onions, finely chopped". */
+export function productName(name: string) {
+  return name
     // Some sites put their own price in the line, such as "olive oil ($0.10)".
     .replace(/\(\$[\d.]+\)/g, " ")
+    .replace(/,? to taste\s*$/i, "")
     .split(",")
-    .map((part) => part.split(/[\s\-–]+/).filter(Boolean));
-  const kept = rest.filter((words) => !words.every((word) => PREPARATION.has(word)));
-  return [first, ...kept].flat().map(singular).join(" ");
+    .filter((part, index) => index === 0 || !part.toLowerCase().split(/[\s\-–]+/).filter(Boolean).every((word) => PREPARATION.has(word)))
+    .join(",")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** "Onions, finely chopped" and "onion" both become "onion". Any other difference is kept. */
+export function nameKey(name: string) {
+  return productName(name).toLowerCase().replace(/’/g, "'").split(/[\s,\-–]+/).filter(Boolean).map(singular).join(" ");
 }
 
 /** True when one name has every word of the other, such as "rice" and "long-grain rice". */
