@@ -15,6 +15,8 @@ Full plan: `docs/architecture-plan.md`. If it and this file disagree, ask.
 - Recipe database access goes through `src/lib/recipes.ts` and pantry access through `src/lib/pantry.ts`. Every function there takes the signed-in user's ID.
 - Link import lives in `src/lib/import`. Fetch outside pages only through `fetchPage`, which blocks internal addresses and respects `robots.txt`. Drafts are not stored until the user saves.
 - Never copy a site's photos or description. Keep unclear ingredient lines whole instead of guessing.
+- Pantry matching (`src/lib/matching.ts`) uses fixed rules. Convert only volume to volume or weight to weight, and show it; flag everything else. Similar names are pointed out, never counted.
+- Shopping list access goes through `src/lib/shopping-list.ts`, with the signed-in user's ID. Ticking an item never changes the pantry.
 - Expiry dates have no time. "Today" is Eastern time for now (`src/lib/expiry.ts`).
 - A refit is saved as a copy; the original recipe is never changed.
 - Add database tables only in the slice that needs them.

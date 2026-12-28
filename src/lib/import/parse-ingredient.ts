@@ -1,24 +1,5 @@
 import { parseAmount } from "@/lib/recipe-input";
-import { TO_TASTE } from "@/lib/units";
-
-const UNIT_WORDS: Record<string, string[]> = {
-  tsp: ["tsp", "tsps", "teaspoon", "teaspoons"],
-  tbsp: ["tbsp", "tbsps", "tbs", "tablespoon", "tablespoons"],
-  cup: ["cup", "cups"],
-  "fl oz": ["fl oz", "fluid ounce", "fluid ounces"],
-  oz: ["oz", "ounce", "ounces"],
-  lb: ["lb", "lbs", "pound", "pounds"],
-  g: ["g", "gram", "grams"],
-  kg: ["kg", "kgs", "kilogram", "kilograms"],
-  ml: ["ml", "mls", "milliliter", "milliliters", "millilitre", "millilitres"],
-  liter: ["l", "liter", "liters", "litre", "litres"],
-  piece: ["piece", "pieces"],
-  clove: ["clove", "cloves"],
-  can: ["can", "cans"],
-  package: ["package", "packages", "pkg", "pkgs"],
-  pinch: ["pinch", "pinches"],
-};
-const UNIT_BY_WORD = new Map(Object.entries(UNIT_WORDS).flatMap(([unit, words]) => words.map((word) => [word, unit] as const)));
+import { knownUnit, TO_TASTE } from "@/lib/units";
 
 const FRACTIONS: Record<string, string> = {
   "½": "1/2", "⅓": "1/3", "⅔": "2/3", "¼": "1/4", "¾": "3/4", "⅕": "1/5", "⅖": "2/5", "⅗": "3/5", "⅘": "4/5",
@@ -58,7 +39,7 @@ export function parseIngredient(original: string): ParsedIngredient {
   const word = /^(?:fl\.? oz|fluid ounces?|[a-z]+)(?![a-z'’-])/i.exec(rest)?.[0];
   // "T", "t" and "c" mean different things to different writers.
   if (word && /^[tc]$/i.test(word)) return unclear;
-  const unit = word && UNIT_BY_WORD.get(word.toLowerCase().replace(".", ""));
+  const unit = word && knownUnit(word.replace(".", ""));
   if (unit) {
     rest = rest.slice(word.length).replace(/^\./, "").trim();
     if (notOneAmount.test(rest)) return unclear;

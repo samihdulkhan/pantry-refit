@@ -2,11 +2,21 @@
 
 Import recipes from links or photos, refit them to pantry stock and nutrition goals, and find missing ingredients at nearby stores.
 
-**Status:** slices 1 to 3 of the [plan](docs/architecture-plan.md). After signing in, you can:
+**Status:** slices 1 to 4 of the [plan](docs/architecture-plan.md). After signing in, you can:
 
 - Add, view, edit and delete recipes, each with an optional picture
 - Import a recipe from a link, then check and correct it before saving. This works on sites that publish schema.org recipe data, and respects `robots.txt`
 - Track what is in your pantry, fridge and freezer, with the soonest expiry first. Items are marked when they expire within 7 days or have already expired (Eastern time)
+- See what you have, partly have or are missing for each recipe
+- Send missing ingredients and shortfalls to a shopping list, and tick them off
+
+## How pantry matching works
+
+- **Names must match.** Capitals, simple plurals and preparation words after a comma are ignored, so "onion, chopped" matches "Onions". "Rice" doesn't count as "long-grain rice", but the recipe page points it out.
+- **Units convert only when the math is exact:** volume to volume (US measures) or weight to weight. Anything else, such as cups and packages, is marked "Check units".
+- **Expired items don't count.**
+- **Each recipe is checked on its own.** If two recipes both need your last 2 eggs, both show "Have".
+- **The list doesn't update by itself.** After changing your pantry or recipe, press **Update shopping list** on the recipe page. Ticking an item doesn't add it to your pantry.
 
 ## Setup
 

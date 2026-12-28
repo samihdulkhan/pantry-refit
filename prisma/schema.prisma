@@ -9,17 +9,18 @@ datasource db {
 
 // User, Session, Account and Verification follow Better Auth's required shape.
 model User {
-  id            String    @id @default(cuid())
+  id            String         @id @default(cuid())
   name          String
-  email         String    @unique
-  emailVerified Boolean   @default(false)
+  email         String         @unique
+  emailVerified Boolean        @default(false)
   image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
   sessions      Session[]
   accounts      Account[]
   recipes       Recipe[]
   pantryItems   PantryItem[]
+  shoppingItems ShoppingItem[]
 }
 
 model Session {
@@ -67,19 +68,20 @@ model Verification {
 }
 
 model Recipe {
-  id          String             @id @default(cuid())
-  title       String
-  description String?
+  id            String             @id @default(cuid())
+  title         String
+  description   String?
   // The page an imported recipe came from.
-  sourceUrl   String?
-  servings    Int
-  steps       String[]
-  createdAt   DateTime           @default(now())
-  updatedAt   DateTime           @updatedAt
-  userId      String
-  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  ingredients RecipeIngredient[]
-  photo       RecipePhoto?
+  sourceUrl     String?
+  servings      Int
+  steps         String[]
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  userId        String
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ingredients   RecipeIngredient[]
+  photo         RecipePhoto?
+  shoppingItems ShoppingItem[]
 
   @@index([userId, createdAt])
 }
@@ -129,4 +131,25 @@ model PantryItem {
   user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, expiresOn])
+}
+
+model ShoppingItem {
+  id        String   @id @default(cuid())
+  position  Int
+  name      String
+  // As shown, such as "1/3". Empty when the recipe gives no amount.
+  amount    String?
+  unit      String?
+  // Set when the pantry has some in a unit that can't be compared.
+  note      String?
+  checked   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  // Empty once the recipe is deleted. The item stays on the list.
+  recipeId  String?
+  recipe    Recipe?  @relation(fields: [recipeId], references: [id], onDelete: SetNull)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([recipeId])
 }

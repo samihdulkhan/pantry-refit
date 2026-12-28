@@ -7,14 +7,14 @@
 ## 1. Database schema
 Version one:
 - **User**, plus the sign-in library's session tables
-- **Ingredient** (shared list): name, aliases, category, grams per ml, grams per piece, USDA food ID, nutrients per 100 g, allergen tags
+- **Ingredient** (shared list, added by the nutrition slice; pantry matching compares names without it): name, aliases, category, grams per ml, grams per piece, USDA food ID, nutrients per 100 g, allergen tags
 - **Recipe**: user, title, description, servings, steps, source URL, cuisine, `parentRecipeId` (a refit is saved as a copy; the original stays intact)
 - **RecipePhoto**: recipe, JPEG data (one optional picture per recipe, kept until the user removes it; separate from import photos)
 - **RecipeIngredient**: recipe, original text, quantity, unit, optional ingredient link, match confidence, optional flag
 - **RecipeImport**: not used for link import, where the draft stays in the browser until it is saved. Decide in the photo import slice whether it is needed
 - **PantryItem**: user, name, quantity (typed and rounded), unit, location, expiry date. The ingredient link and `isLeftover` are added by the slices that need them
 - **NutritionRule**: user, kind (allergen/avoid/min/max), target (such as peanut or sodium), amount per serving
-- **ShoppingList** and **ShoppingListItem**: ingredient, quantity needed, source recipe, checked
+- **ShoppingItem**: user, name, amount, unit, note, source recipe, checked. One list per user, so there is no separate list table
 - **Store** (directory only): name, chain, address, latitude/longitude, hours, search link template, source, last checked time
 - **User** additions with the store slice: ZIP code or location, search radius in miles
 
@@ -39,7 +39,7 @@ Version one:
 - `GET /api/ingredients?q=` (search)
 - `POST /api/pantry`, `PATCH|DELETE /api/pantry/[id]`
 - `PUT /api/nutrition-rules`
-- `POST /api/shopping-list/from-recipe`, `PATCH|DELETE /api/shopping-list/items/[id]`
+- `POST /api/shopping-list/from-recipe`, `PATCH|DELETE /api/shopping-list/items/[id]`, `DELETE /api/shopping-list/checked`
 - `GET /api/stores/nearby` (location + miles)
 
 Later: `POST /api/baskets/compare`, `POST /api/recipes/[id]/adapt`, `POST /api/receipts`, `PATCH /api/receipts/[id]`
@@ -49,7 +49,7 @@ Each slice works from screen to database, has tests, and is usable before the ne
 1. **Foundation:** sign in, type in a recipe by hand, save it, view it
 2. **Pantry:** add, edit and delete stock; soonest expiry first, with expired and expiring labels
 3. **Link import:** read the page's built-in recipe data (schema.org), then review and save
-4. **Shopping list:** match pantry stock to a recipe, show have / missing / unsure, send missing ingredients to a list, check them off
+4. **Shopping list:** match pantry stock to a recipe, show have / partial / missing / check units, send missing ingredients and shortfalls to a list, check them off
 5. **Store directory:** Walmart Cypress Parkway, Aldi, Publix and Sprouts around Poinciana and Kissimmee, Florida. Show distance, hours, and retailer search links for missing ingredients. No price or stock claims
 6. **Photo import:** an AI vision model fills the same review screen, with a daily limit per user; photos are deleted after review
 7. **Nutrition:** USDA data, rules, warnings on recipes
