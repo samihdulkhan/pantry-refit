@@ -24,6 +24,7 @@ model User {
   recipes       Recipe[]
   pantryItems   PantryItem[]
   shoppingItems ShoppingItem[]
+  photoImports  PhotoImportCount?
 }
 
 model Session {
@@ -77,6 +78,8 @@ model Recipe {
   // The page an imported recipe came from.
   sourceUrl     String?
   servings      Int
+  // As written, such as "Prep 10 min, cook 30 min".
+  time          String?
   steps         String[]
   createdAt     DateTime           @default(now())
   updatedAt     DateTime           @updatedAt
@@ -155,4 +158,12 @@ model ShoppingItem {
 
   @@index([userId, createdAt])
   @@index([recipeId])
+}
+
+// How many photos a user imported on one day. The photo and draft are never stored.
+model PhotoImportCount {
+  userId String   @id
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day    DateTime @db.Date
+  count  Int
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { PhotoField } from "@/components/photo-field";
@@ -8,15 +9,19 @@ import type { RecipeInput } from "@/lib/recipe-input";
 import { TO_TASTE } from "@/lib/units";
 
 type FormIngredient = RecipeInput["ingredients"][number] & { original?: string; unclear?: boolean };
-type FormValues = Pick<RecipeInput, "title" | "description" | "steps"> & { servings: number | null; ingredients: FormIngredient[] };
+type FormValues = Pick<RecipeInput, "title" | "description" | "time" | "steps"> & { servings: number | null; ingredients: FormIngredient[] };
+
+/** Where an imported draft came from. A photo's address only works in this browser tab. */
+type Source = { from: "site" | "photo"; url: string; servingsText: string };
 
 const emptyIngredient: FormIngredient = { amount: "", unit: "", name: "" };
 
 /** Adds a recipe, edits one when given its ID, or reviews an imported one when given its source. */
-export function RecipeForm({ id, initial, source, savedPhotoUrl = null }: {
+export function RecipeForm({ id, initial, source, onCancel, savedPhotoUrl = null }: {
   id?: string;
   initial?: FormValues;
-  source?: { url: string; servingsText: string };
+  source?: Source;
+  onCancel?: () => void;
   savedPhotoUrl?: string | null;
 }) {
   const router = useRouter();
@@ -37,8 +42,9 @@ export function RecipeForm({ id, initial, source, savedPhotoUrl = null }: {
     const recipe = {
       title: text("title"),
       description: text("description"),
-      sourceUrl: source?.url,
+      sourceUrl: source?.from === "site" ? source.url : undefined,
       servings: Number(text("servings")),
+      time: text("time"),
       ingredients: rows.map(({ key }) => ({
         amount: text(`amount-${key}`),
         unit: readUnit(form, `-${key}`),
@@ -72,7 +78,16 @@ export function RecipeForm({ id, initial, source, savedPhotoUrl = null }: {
   return (
     <form method="post" onSubmit={submit} className="space-y-6">
       <h1 className="text-2xl font-semibold">{id ? "Edit recipe" : source ? "Review recipe" : "Add a recipe"}</h1>
-      {source && (
+      {source?.from === "photo" && (
+        <div className="space-y-2">
+          <p>Check this against your photo, especially the amounts. Anything marked [unclear] could not be read. Nothing is saved until you choose Save recipe, and then the photo is deleted.</p>
+          <a href={source.url} target="_blank" className="link block">
+            <Image src={source.url} alt="Your recipe photo" width={640} height={640} unoptimized className="max-h-[32rem] w-full rounded-md bg-stone-200 object-contain" />
+            Open full size
+          </a>
+        </div>
+      )}
+      {source?.from === "site" && (
         <p>
           Check this against <a href={source.url} target="_blank" rel="noopener noreferrer" className="link wrap-anywhere">the original page</a>. Nothing is saved until you choose Save recipe.
         </p>
@@ -83,10 +98,11 @@ export function RecipeForm({ id, initial, source, savedPhotoUrl = null }: {
         <label className="block">Servings<input name="servings" type="number" required min={1} max={100} defaultValue={initial ? (initial.servings ?? "") : 4} className="field block max-w-28" /></label>
         {source && initial?.servings === null && (
           <p className="text-sm text-stone-600">
-            {source.servingsText ? `The site says: ${source.servingsText}. ` : "The site doesn't say. "}Enter how many it serves.
+            {source.servingsText ? `The ${source.from} says: ${source.servingsText}. ` : `The ${source.from} doesn't say. `}Enter how many it serves.
           </p>
         )}
       </div>
+      <label className="block">Time (optional)<input name="time" defaultValue={initial?.time} maxLength={100} placeholder="45 minutes" className="field" /></label>
       <PhotoField url={photo === undefined ? savedPhotoUrl : photo} busy={openingPhoto} setBusy={setOpeningPhoto} onChange={setPhoto} />
       <fieldset className="space-y-3">
         <legend className="mb-2 text-xl font-semibold">Ingredients</legend>
@@ -97,6 +113,7 @@ export function RecipeForm({ id, initial, source, savedPhotoUrl = null }: {
             id={key}
             number={index + 1}
             initial={ingredient}
+            source={source?.from}
             onRemove={rows.length > 1 ? () => setRows(rows.filter((row) => row.key !== key)) : undefined}
           />
         ))}
@@ -104,15 +121,19 @@ export function RecipeForm({ id, initial, source, savedPhotoUrl = null }: {
       </fieldset>
       <label className="block">Steps, one per line<textarea name="steps" defaultValue={initial?.steps.join("\n")} required rows={6} className="field" /></label>
       {error && <p role="alert" className="text-red-700">{error}</p>}
-      <button className="button" disabled={busy || openingPhoto}>{busy ? "Saving…" : id ? "Save changes" : "Save recipe"}</button>
+      <div className="flex items-center gap-4">
+        <button className="button" disabled={busy || openingPhoto}>{busy ? "Saving…" : id ? "Save changes" : "Save recipe"}</button>
+        {onCancel && <button type="button" className="link" disabled={busy} onClick={onCancel}>Cancel</button>}
+      </div>
     </form>
   );
 }
 
-function IngredientRow({ id, number, initial, onRemove }: {
+function IngredientRow({ id, number, initial, source, onRemove }: {
   id: number;
   number: number;
   initial: FormIngredient;
+  source?: Source["from"];
   onRemove?: () => void;
 }) {
   const [amount, setAmount] = useState(initial.amount);
@@ -133,7 +154,7 @@ function IngredientRow({ id, number, initial, onRemove }: {
       {initial.original && (
         <p className="col-span-full text-sm text-stone-600 wrap-anywhere">
           {initial.unclear && <strong className="text-amber-800">Check this line. </strong>}
-          From the site: {initial.original}
+          From the {source}: {initial.original}
         </p>
       )}
     </div>

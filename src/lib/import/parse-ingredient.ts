@@ -7,7 +7,7 @@ const FRACTIONS: Record<string, string> = {
 };
 
 export type ParsedIngredient = {
-  /** The site's own line, shown beside the parsed values. */
+  /** The line as the site or photo has it, shown beside the parsed values. */
   original: string;
   amount: string;
   unit: string;
@@ -16,9 +16,14 @@ export type ParsedIngredient = {
   unclear: boolean;
 };
 
+/** Keeps a line in one piece for the user to check. */
+export function keepWhole(original: string): ParsedIngredient {
+  return { original, amount: "", unit: "", name: original, unclear: true };
+}
+
 /** Splits a plain text line such as "1 ½ cups flour". Keeps the whole line as the name rather than guess. */
 export function parseIngredient(original: string): ParsedIngredient {
-  const unclear = { original, amount: "", unit: "", name: original, unclear: true };
+  const unclear = keepWhole(original);
   const line = original
     // Only the leading amount changes. Fractions later in the line stay as the site wrote them.
     .replace(/^(\d*)\s*([½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])/, (_whole, digits, fraction) => `${digits} ${FRACTIONS[fraction]} `)

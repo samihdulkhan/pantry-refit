@@ -2,10 +2,11 @@
 
 Import recipes from links or photos, refit them to pantry stock and nutrition goals, and find missing ingredients at nearby stores.
 
-**Status:** slices 1 to 5 of the [plan](docs/architecture-plan.md). After signing in, you can:
+**Status:** slices 1 to 6 of the [plan](docs/architecture-plan.md). After signing in, you can:
 
 - Add, view, edit and delete recipes, each with an optional picture
 - Import a recipe from a link, then check and correct it before saving. This works on sites that publish schema.org recipe data, and respects `robots.txt`
+- Import a recipe from a photo (JPG, PNG or WebP, up to 10 MB), then check and correct it before saving. This needs an AI key, see [Photo import](#photo-import)
 - Track what is in your pantry, fridge and freezer, with the soonest expiry first. Items are marked when they expire within 7 days or have already expired (Eastern time)
 - See what you have, partly have or are missing for each recipe
 - Send missing ingredients and shortfalls to a shopping list, and tick them off
@@ -21,7 +22,7 @@ Import recipes from links or photos, refit them to pantry stock and nutrition go
 
 ## Setup
 
-You need [Node.js](https://nodejs.org) (the LTS version). PostgreSQL is downloaded with the project, and no API keys are needed.
+You need [Node.js](https://nodejs.org) (the LTS version). PostgreSQL is downloaded with the project. No API keys are needed, except for photo import.
 
 1. Install the packages:
    ```bash
@@ -46,6 +47,18 @@ You need [Node.js](https://nodejs.org) (the LTS version). PostgreSQL is download
 After getting a newer version, run `npm install`, `npm run db:migrate` and `npm run db:seed`, then restart `npm run dev`. Seeding only adds demo data that is missing.
 
 To use your own PostgreSQL instead, skip step 3, create `pantryrefit` and `pantryrefit_test` databases, and change the two database URLs in `.env`.
+
+## Photo import
+
+Photos are read by Anthropic's Claude, which is a paid service. Without a key, everything else still works and the photo page says it isn't set up.
+
+1. Create an account at [platform.claude.com](https://platform.claude.com), add credit and create an API key. Leave auto-reload off so it can't spend more than you added.
+2. Put the key in `.env` as `ANTHROPIC_API_KEY`, then restart the app. Never put it in `.env.example` or commit it.
+
+- **Cost:** an estimated 5 to 7 cents a photo. The model is set in `src/lib/import/read-photo.ts`.
+- **Limit:** 10 photos a day for each user, starting again at midnight Eastern time. A photo counts once the AI has tried to read it, even if you cancel. Rejected files and AI outages don't count.
+- **Nothing is guessed:** the AI only copies the text, and fixed rules split the amounts. Lines that are hard to read are kept whole and marked "Check this line".
+- **Privacy:** the app never stores the photo or the draft. They stay in the browser tab until you save, cancel or leave. Anthropic receives the photo without its hidden details, such as location, and [normally deletes it within 30 days](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data).
 
 ## Store directory
 

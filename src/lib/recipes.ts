@@ -28,6 +28,7 @@ export function createRecipe(userId: string, input: RecipeInput) {
       description: input.description || null,
       sourceUrl: input.sourceUrl,
       servings: input.servings,
+      time: input.time || null,
       steps: input.steps,
       ingredients: { create: ingredientRows(input.ingredients) },
       photo: input.photo ? { create: { data: Buffer.from(input.photo, "base64") } } : undefined,
@@ -60,6 +61,7 @@ export function toRecipeInput(recipe: NonNullable<Awaited<ReturnType<typeof getR
     title: recipe.title,
     description: recipe.description ?? undefined,
     servings: recipe.servings,
+    time: recipe.time ?? undefined,
     steps: recipe.steps,
     ingredients: recipe.ingredients.map(({ originalText, quantity, unit, name }) => ({
       amount: typedAmount(originalText, quantity?.toNumber() ?? null),
@@ -79,6 +81,7 @@ export function updateRecipe(userId: string, id: string, input: RecipeInput) {
         // Left out means unchanged; empty means removed.
         description: input.description === undefined ? undefined : input.description || null,
         servings: input.servings,
+        time: input.time === undefined ? undefined : input.time || null,
         steps: input.steps,
       },
     });

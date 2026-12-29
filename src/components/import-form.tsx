@@ -33,7 +33,7 @@ export function ImportForm() {
     setBusy(false);
   }
 
-  if (draft) return <RecipeForm initial={draft} source={{ url: draft.sourceUrl, servingsText: draft.servingsText }} />;
+  if (draft) return <RecipeForm initial={draft} source={{ from: "site", url: draft.sourceUrl, servingsText: draft.servingsText }} />;
 
   return (
     <form method="post" onSubmit={submit} className="space-y-4">

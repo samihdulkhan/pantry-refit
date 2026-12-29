@@ -14,6 +14,7 @@ Full plan: `docs/architecture-plan.md`. If it and this file disagree, ask.
 - `src/lib` holds the logic, `src/app` holds pages and routes, `prisma` holds the schema, migrations and seed data.
 - Recipe database access goes through `src/lib/recipes.ts` and pantry access through `src/lib/pantry.ts`. Every function there takes the signed-in user's ID.
 - Link import lives in `src/lib/import`. Fetch outside pages only through `fetchPage`, which blocks internal addresses and respects `robots.txt`. Drafts are not stored until the user saves.
+- Photo import (`src/lib/import/read-photo.ts`): the AI only copies text, and `parseIngredient` splits it. Never store or log the photo or draft. Check files with `checkPhoto` and count them with `takePhotoImport` before calling the AI.
 - Never copy a site's photos or description. Keep unclear ingredient lines whole instead of guessing.
 - Pantry matching (`src/lib/matching.ts`) uses fixed rules. Convert only volume to volume or weight to weight, and show it; flag everything else. Similar names are pointed out, never counted.
 - Shopping list access goes through `src/lib/shopping-list.ts`, with the signed-in user's ID. Ticking an item never changes the pantry.
@@ -63,7 +64,7 @@ Do not build ahead: no tables, pages, packages or placeholder code for later sli
 - Before saying a slice is done, run `npm run check` (lint, types, tests) and `npm run build`. Report failures honestly.
 - Every feature that touches private data needs a test showing another user cannot reach it.
 - Tests use the separate `pantryrefit_test` database, never development data.
-- Tests must not call real outside services. Use saved samples.
+- Tests must not call real outside services. Use saved samples. `tests/setup.ts` replaces the AI key and address.
 
 ## Commands
 - `npm run db:start` starts the local database (leave it running)

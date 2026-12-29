@@ -27,6 +27,7 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
       <div>
         <h1 className="text-3xl font-semibold">{recipe.title}</h1>
         <p className="text-stone-600">Serves {recipe.servings}</p>
+        {recipe.time && <p className="text-stone-600">Time: {recipe.time}</p>}
         {recipe.sourceUrl && (
           <p className="text-stone-600">
             From <a href={recipe.sourceUrl} target="_blank" rel="noopener noreferrer" className="link">{new URL(recipe.sourceUrl).hostname}</a>
