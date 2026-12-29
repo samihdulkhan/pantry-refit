@@ -6,7 +6,7 @@ import * as photoRoute from "@/app/api/imports/photo/route";
 import { DELETE, PATCH } from "@/app/api/recipes/[id]/route";
 import { POST as SAVE } from "@/app/api/recipes/route";
 import { db } from "@/lib/db";
-import { returnPhotoImport, takePhotoImport } from "@/lib/import/photo-limit";
+import { returnImport, takeImport } from "@/lib/import/daily-limit";
 import { MAX_PHOTO_BYTES } from "@/lib/import/photo-rules";
 import { toDraft } from "@/lib/import/read-photo";
 import { getRecipe, listRecipes, toRecipeInput } from "@/lib/recipes";
@@ -65,10 +65,10 @@ function save(body: unknown, cookie = "") {
 
 /** Every row of every table that could hold something about an import. */
 async function storedData() {
-  return JSON.stringify([await db.recipe.findMany(), await db.recipePhoto.findMany(), await db.photoImportCount.findMany()]);
+  return JSON.stringify([await db.recipe.findMany(), await db.recipePhoto.findMany(), await db.importCount.findMany()]);
 }
 
-const usedToday = async (userId: string) => (await db.photoImportCount.findUnique({ where: { userId } }))?.count ?? 0;
+const usedToday = async (userId: string) => (await db.importCount.findUnique({ where: { userId_kind: { userId, kind: "PHOTO" } } }))?.count ?? 0;
 
 let ana: { id: string; cookie: string };
 let ben: { id: string; cookie: string };
@@ -202,21 +202,21 @@ describe("daily limit", () => {
   });
 
   it("starts again the next day", async () => {
-    for (let count = 1; count <= 10; count++) await takePhotoImport(ana.id, "2026-12-29");
-    expect(await takePhotoImport(ana.id, "2026-12-29")).toBe(false);
-    expect(await takePhotoImport(ana.id, "2026-12-30")).toBe(true);
+    for (let count = 1; count <= 10; count++) await takeImport(ana.id, "PHOTO", "2026-12-29");
+    expect(await takeImport(ana.id, "PHOTO", "2026-12-29")).toBe(false);
+    expect(await takeImport(ana.id, "PHOTO", "2026-12-30")).toBe(true);
     expect(await usedToday(ana.id)).toBe(1);
   });
 
   it("can't be passed by sending many at once", async () => {
-    const results = await Promise.all(Array.from({ length: 25 }, () => takePhotoImport(ana.id)));
+    const results = await Promise.all(Array.from({ length: 25 }, () => takeImport(ana.id, "PHOTO")));
     expect(results.filter(Boolean)).toHaveLength(10);
   });
 
   it("never gives back more than was used", async () => {
-    await takePhotoImport(ana.id);
-    await returnPhotoImport(ana.id);
-    await returnPhotoImport(ana.id);
+    await takeImport(ana.id, "PHOTO");
+    await returnImport(ana.id, "PHOTO");
+    await returnImport(ana.id, "PHOTO");
     expect(await usedToday(ana.id)).toBe(0);
   });
 });
@@ -250,8 +250,8 @@ describe("review, save and cancel", () => {
   it("stores nothing but the count until the user saves, which is also what canceling leaves", async () => {
     const response = await upload(jpeg, ana.cookie);
     expect(response.headers.get("location")).toBeNull();
-    const day = (await db.photoImportCount.findMany())[0].day;
-    expect(await storedData()).toBe(JSON.stringify([[], [], [{ userId: ana.id, day, count: 1 }]]));
+    const day = (await db.importCount.findMany())[0].day;
+    expect(await storedData()).toBe(JSON.stringify([[], [], [{ userId: ana.id, kind: "PHOTO", day, count: 1 }]]));
   });
 
   it("saves the edited draft as a normal recipe, without the photo", async () => {

@@ -1,12 +1,13 @@
 # PantryRefit
 
-Import recipes from links or photos, refit them to pantry stock and nutrition goals, and find missing ingredients at nearby stores.
+Import recipes from links, photos or videos, refit them to pantry stock and nutrition goals, and find missing ingredients at nearby stores.
 
 **Status:** slices 1 to 6 of the [plan](docs/architecture-plan.md). After signing in, you can:
 
 - Add, view, edit and delete recipes, each with an optional picture
 - Import a recipe from a link, then check and correct it before saving. This works on sites that publish schema.org recipe data, and respects `robots.txt`
 - Import a recipe from a photo (JPG, PNG or WebP, up to 10 MB), then check and correct it before saving. This needs an AI key, see [Photo import](#photo-import)
+- Import a recipe from a YouTube video, YouTube Short, TikTok or Instagram Reel, see where each part came from, and settle anything the sources disagree on before saving. This needs free keys, see [Video import](#video-import)
 - Track what is in your pantry, fridge and freezer, with the soonest expiry first. Items are marked when they expire within 7 days or have already expired (Eastern time)
 - See what you have, partly have or are missing for each recipe
 - Send missing ingredients and shortfalls to a shopping list, and tick them off
@@ -22,7 +23,7 @@ Import recipes from links or photos, refit them to pantry stock and nutrition go
 
 ## Setup
 
-You need [Node.js](https://nodejs.org) (the LTS version). PostgreSQL is downloaded with the project. No API keys are needed, except for photo import.
+You need [Node.js](https://nodejs.org) (the LTS version). PostgreSQL is downloaded with the project. No API keys are needed, except for photo and video import.
 
 1. Install the packages:
    ```bash
@@ -59,6 +60,25 @@ Photos are read by Anthropic's Claude, which is a paid service. Without a key, e
 - **Limit:** 10 photos a day for each user, starting again at midnight Eastern time. A photo counts once the AI has tried to read it, even if you cancel. Rejected files and AI outages don't count.
 - **Nothing is guessed:** the AI only copies the text, and fixed rules split the amounts. Lines that are hard to read are kept whole and marked "Check this line".
 - **Privacy:** the app never stores the photo or the draft. They stay in the browser tab until you save, cancel or leave. Anthropic receives the photo without its hidden details, such as location, and [normally deletes it within 30 days](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data).
+
+## Video import
+
+Without keys, everything else still works and the video page says it isn't set up. Put each key in `.env`, then restart the app. Never put them in `.env.example` or commit them.
+
+| Key | What it is for | Where to get it |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | Reading any video or pasted text | [aistudio.google.com](https://aistudio.google.com/apikey) |
+| `YOUTUBE_API_KEY` | YouTube links | [console.cloud.google.com](https://console.cloud.google.com): turn on "YouTube Data API v3", then create an API key |
+| `APIFY_API_TOKEN` | TikTok and Instagram links | [console.apify.com](https://console.apify.com): Settings, then API & Integrations |
+
+- **What is read:** the title, description or caption, the creator's own comments, the speech and the on-screen text. An Instagram Reel's on-screen text is only read if you ask, because it costs more. YouTube doesn't say which comment is pinned.
+- **Nothing is guessed:** the AI copies each source separately, and fixed rules compare them. When sources disagree on an amount, the servings, the time or the steps, that field stays empty until you choose. 1 tbsp and 3 tsp count as the same.
+- **Limit:** 5 videos a day for each user, starting again at midnight Eastern time. Pasted text counts too. Blocked videos and outages don't.
+- **Size:** up to 30 minutes, and 50 MB for TikTok and Instagram.
+- **Blocked videos:** private, deleted or restricted videos can't be read. Paste the caption or transcript instead.
+- **Cost:** Gemini and YouTube are used on their free plans. Apify's free plan includes $5 of credit a month and stops when it runs out. A TikTok is estimated at 1 to 4 cents, a Reel at 5 cents per minute of speech, and a Reel's on-screen text at 10 to 30 cents.
+- **Privacy:** the app never stores the video or the draft. A TikTok or Reel is held in memory while it is read, and Apify's copy is deleted before that. On Gemini's free plan, Google can use what it reads to improve its products, and people may review it.
+- **Before opening the app to the public:** TikTok and Instagram don't allow automated copying without permission. Remove `APIFY_API_TOKEN` to turn those links off, and check YouTube's rules on storing its data.
 
 ## Store directory
 

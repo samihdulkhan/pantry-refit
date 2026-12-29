@@ -1,7 +1,7 @@
 # PantryRefit
 
 ## Product
-Import recipes from links or photos, refit them to pantry stock and nutrition goals, and find missing ingredients at nearby stores.
+Import recipes from links, photos or videos, refit them to pantry stock and nutrition goals, and find missing ingredients at nearby stores.
 
 **Target user:** home cooks who want to use what they already have, follow nutrition or allergy restrictions, and buy only what is missing. First area: Poinciana and Kissimmee, Florida.
 
@@ -14,7 +14,9 @@ Full plan: `docs/architecture-plan.md`. If it and this file disagree, ask.
 - `src/lib` holds the logic, `src/app` holds pages and routes, `prisma` holds the schema, migrations and seed data.
 - Recipe database access goes through `src/lib/recipes.ts` and pantry access through `src/lib/pantry.ts`. Every function there takes the signed-in user's ID.
 - Link import lives in `src/lib/import`. Fetch outside pages only through `fetchPage`, which blocks internal addresses and respects `robots.txt`. Drafts are not stored until the user saves.
-- Photo import (`src/lib/import/read-photo.ts`): the AI only copies text, and `parseIngredient` splits it. Never store or log the photo or draft. Check files with `checkPhoto` and count them with `takePhotoImport` before calling the AI.
+- Photo import (`src/lib/import/read-photo.ts`): the AI only copies text, and `parseIngredient` splits it. Never store or log the photo or draft. Check files with `checkPhoto` and count them with `takeImport` before calling the AI.
+- Video import: `video-link.ts` recognizes links, `youtube.ts` and `apify.ts` fetch, `read-video.ts` has the AI copy each source separately, and `merge-sources.ts` compares them with fixed rules. On a conflict the field stays empty and every version is shown. Never store or log the video, its text or the draft. Delete Apify's copy after every run, even a failed one.
+- YouTube only through Google's official API and Gemini. TikTok and Instagram through Apify is an exception to the `robots.txt` rule that the user chose for personal use. It must be off (no `APIFY_API_TOKEN`) before the app is opened to the public.
 - Never copy a site's photos or description. Keep unclear ingredient lines whole instead of guessing.
 - Pantry matching (`src/lib/matching.ts`) uses fixed rules. Convert only volume to volume or weight to weight, and show it; flag everything else. Similar names are pointed out, never counted.
 - Shopping list access goes through `src/lib/shopping-list.ts`, with the signed-in user's ID. Ticking an item never changes the pantry.
@@ -29,7 +31,7 @@ Full plan: `docs/architecture-plan.md`. If it and this file disagree, ask.
 3. Link import with review
 4. Recipe matching, then a shopping list of missing ingredients
 5. Store directory for Poinciana and Kissimmee: Walmart Cypress Parkway, Aldi, Publix and Sprouts, with distance, hours and retailer search links
-6. Photo import with AI vision and a daily limit per user
+6. Photo import and video import with AI, each with a daily limit per user
 7. Nutrition data, rules and warnings
 8. Refit: scale, swap, save as a copy
 9. Use it soon (end of version one)
@@ -48,7 +50,7 @@ Do not build ahead: no tables, pages, packages or placeholder code for later sli
 - Private data (recipes, pantry, receipts, photos, nutrition rules) must be tied to the signed-in user. Take the user ID from the session, never from the request.
 - If a record belongs to someone else, respond as if it does not exist (404).
 - Allergy checks use fixed rules, not AI. Unknown ingredients say "can't verify", never "safe".
-- Photo imports need a daily limit per user. Delete uploaded photos after review.
+- Photo and video imports need a daily limit per user. Delete uploaded photos after review, and temporary video as soon as it is read.
 - Store search covers Florida first. The store directory never claims or hints that an item is in stock; it only links to the retailer's own search.
 
 ## Coding rules
@@ -64,7 +66,7 @@ Do not build ahead: no tables, pages, packages or placeholder code for later sli
 - Before saying a slice is done, run `npm run check` (lint, types, tests) and `npm run build`. Report failures honestly.
 - Every feature that touches private data needs a test showing another user cannot reach it.
 - Tests use the separate `pantryrefit_test` database, never development data.
-- Tests must not call real outside services. Use saved samples. `tests/setup.ts` replaces the AI key and address.
+- Tests must not call real outside services. Use saved samples. `tests/setup.ts` replaces every key and address.
 
 ## Commands
 - `npm run db:start` starts the local database (leave it running)

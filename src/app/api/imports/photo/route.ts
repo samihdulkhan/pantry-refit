@@ -1,7 +1,7 @@
 import { auth } from "@/lib/auth";
 import { checkPhoto, readUpload } from "@/lib/import/check-photo";
+import { returnImport, takeImport } from "@/lib/import/daily-limit";
 import { ImportError } from "@/lib/import/import-error";
-import { returnPhotoImport, takePhotoImport } from "@/lib/import/photo-limit";
 import { DAILY_PHOTO_IMPORTS } from "@/lib/import/photo-rules";
 import { canReadPhotos, PhotoServiceError, readPhoto } from "@/lib/import/read-photo";
 
@@ -15,7 +15,7 @@ export async function POST(request: Request) {
 
   try {
     const photo = await checkPhoto(await readUpload(request));
-    if (!(await takePhotoImport(session.user.id))) {
+    if (!(await takeImport(session.user.id, "PHOTO"))) {
       const error = `You've used all ${DAILY_PHOTO_IMPORTS} photo imports for today. Try again after midnight Eastern time, or add the recipe by hand.`;
       return Response.json({ error }, { status: 429 });
     }
@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error instanceof ImportError) return Response.json({ error: error.message }, { status: 422 });
     if (error instanceof PhotoServiceError) {
-      await returnPhotoImport(session.user.id);
+      await returnImport(session.user.id, "PHOTO");
       return Response.json({ error: "Photos can't be read right now. This one didn't count toward your limit. Try again later." }, { status: 503 });
     }
     throw error;

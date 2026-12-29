@@ -13,6 +13,7 @@ export default async function RecipesPage() {
         <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
           <Link href="/recipes/import" className="link">Import from link</Link>
           <Link href="/recipes/import/photo" className="link">Import from photo</Link>
+          <Link href="/recipes/import/video" className="link">Import from video</Link>
           <Link href="/recipes/new" className="button">Add recipe</Link>
         </div>
       </div>

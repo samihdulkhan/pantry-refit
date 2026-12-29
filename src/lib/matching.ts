@@ -49,7 +49,7 @@ export function nameKey(name: string) {
 }
 
 /** True when one name has every word of the other, such as "rice" and "long-grain rice". */
-function similar(a: string, b: string) {
+export function similar(a: string, b: string) {
   const [short, long] = [a.split(" "), b.split(" ")].sort((x, y) => x.length - y.length);
   return short[0] !== "" && short.every((word) => long.includes(word));
 }

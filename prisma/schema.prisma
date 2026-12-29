@@ -24,7 +24,7 @@ model User {
   recipes       Recipe[]
   pantryItems   PantryItem[]
   shoppingItems ShoppingItem[]
-  photoImports  PhotoImportCount?
+  importCounts  ImportCount[]
 }
 
 model Session {
@@ -160,10 +160,18 @@ model ShoppingItem {
   @@index([recipeId])
 }
 
-// How many photos a user imported on one day. The photo and draft are never stored.
-model PhotoImportCount {
-  userId String   @id
-  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  day    DateTime @db.Date
+enum ImportKind {
+  PHOTO
+  VIDEO
+}
+
+// How many photos or videos a user imported on one day. The files and drafts are never stored.
+model ImportCount {
+  userId String
+  user   User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind   ImportKind
+  day    DateTime   @db.Date
   count  Int
+
+  @@id([userId, kind])
 }

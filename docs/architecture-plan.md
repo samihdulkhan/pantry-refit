@@ -1,6 +1,6 @@
 # PantryRefit architecture plan
 
-**Recommendation:** version one covers recipes → pantry → import (link or photo) with review → shopping list → nearby store directory → nutrition → refit. Live store prices and stock, basket comparison, cultural adaptation and receipt audits come later.
+**Recommendation:** version one covers recipes → pantry → import (link, photo or video) with review → shopping list → nearby store directory → nutrition → refit. Live store prices and stock, basket comparison, cultural adaptation and receipt audits come later.
 
 **Shape:** one Next.js app. Pages read the database directly; the API routes below handle changes and outside services. Every query is limited to the signed-in user.
 
@@ -11,7 +11,7 @@ Version one:
 - **Recipe**: user, title, description, servings, time (as written), steps, source URL, cuisine, `parentRecipeId` (a refit is saved as a copy; the original stays intact)
 - **RecipePhoto**: recipe, JPEG data (one optional picture per recipe, kept until the user removes it; separate from import photos)
 - **RecipeIngredient**: recipe, original text, quantity, unit, optional ingredient link, match confidence, optional flag
-- **PhotoImportCount**: user, day, count, for the daily limit. There is no import table: link and photo drafts stay in the browser until they are saved
+- **ImportCount**: user, kind (photo or video), day, count, for the daily limits. There is no import table: drafts stay in the browser until they are saved
 - **PantryItem**: user, name, quantity (typed and rounded), unit, location, expiry date. The ingredient link and `isLeftover` are added by the slices that need them
 - **NutritionRule**: user, kind (allergen/avoid/min/max), target (such as peanut or sodium), amount per serving
 - **ShoppingItem**: user, name, amount, unit, note, source recipe, checked. One list per user, so there is no separate list table
@@ -25,7 +25,7 @@ Later:
 ## 2. Pages
 Version one:
 - `/` landing and sign-in; `/recipes` saved recipes, with a "use it soon" sort
-- `/recipes/import` paste a link, or `/recipes/import/photo` upload a photo, then review and correct the draft
+- `/recipes/import` paste a link, `/recipes/import/photo` upload a photo, or `/recipes/import/video` paste a video link, then review and correct the draft
 - `/recipes/[id]` recipe, pantry match, nutrition; `/recipes/[id]/refit` scale and swap, before/after
 - `/pantry` stock and expiry dates; `/shopping` missing ingredients; `/stores` nearby stores; `/settings` nutrition rules, location and radius
 
@@ -33,7 +33,7 @@ Later: `/stores/compare`, `/receipts`, `/receipts/[id]`
 
 ## 3. API routes
 Version one:
-- `POST /api/imports` (link) and `POST /api/imports/photo` (photo). Both return a draft and save nothing
+- `POST /api/imports` (link), `POST /api/imports/photo` (photo) and `POST /api/imports/video` (video link or pasted text). Each returns a draft and saves nothing
 - `POST /api/recipes` (manual entry), `PATCH|DELETE /api/recipes/[id]`, `GET /api/recipes/[id]/photo`
 - `POST /api/recipes/[id]/refit` (preview), `POST /api/recipes/[id]/refit/save`
 - `GET /api/ingredients?q=` (search)
@@ -51,7 +51,7 @@ Each slice works from screen to database, has tests, and is usable before the ne
 3. **Link import:** read the page's built-in recipe data (schema.org), then review and save
 4. **Shopping list:** match pantry stock to a recipe, show have / partial / missing / check units, send missing ingredients and shortfalls to a list, check them off
 5. **Store directory:** Walmart Cypress Parkway, Aldi, Publix and Sprouts around Poinciana and Kissimmee, Florida. Show distance, hours, and retailer search links for missing ingredients. No price or stock claims
-6. **Photo import:** an AI vision model fills the same review screen, with a daily limit per user; photos are never stored and leave the browser after review
+6. **Photo and video import:** AI fills the same review screen, with a daily limit per user. Photos and videos are never stored. Videos come from YouTube, TikTok and Instagram Reels; the page text, creator's comments, speech and on-screen text are copied separately, and conflicts are left for the user
 7. **Nutrition:** USDA data, rules, warnings on recipes
 8. **Refit:** scale servings, swap ingredients, save as a copy
 9. **Use it soon:** rank recipes by expiring items and leftovers. **Version one ends here.**
@@ -71,15 +71,16 @@ Each slice works from screen to database, has tests, and is usable before the ne
   - I found no public Publix API. Instacart's looks like the best Florida fit; its access terms and price data need checking before slice 10.
   - Never claim an item is in stock without a source and last checked time. No scraping.
 - **Location privacy:** ask only when store search is used, allow a ZIP code instead, and let users delete it.
-- **AI cost and privacy (slice 6):** 10 imports a day per user. The app never stores photos. Anthropic normally deletes them within 30 days.
+- **Video platforms (slice 6):** only YouTube has an official way in. TikTok and Instagram go through Apify, for personal use only; both sites forbid automated copying without permission, so this must be off before a public launch. Private or blocked videos fall back to pasted text.
+- **AI cost and privacy (slice 6):** 10 photos and 5 videos a day per user. The app never stores photos. Anthropic normally deletes them within 30 days.
 
 ## 6. Out of scope for version one
 - Live prices and stock, basket comparison, receipt audits, cultural adaptation (slices 10–12)
 - Ordering or checkout, barcode scanning, native mobile apps
 - Social features, shared households, meal-plan calendars
-- Medical diet advice, languages other than English, video imports
+- Medical diet advice, languages other than English
 
 ## Decisions
 - Live prices and stock wait until after version one. A simple store directory comes right after the shopping list.
-- Photo import is in version one, with a daily limit per user. Every import goes through review before saving.
+- Photo and video import are in version one, each with a daily limit per user. Every import goes through review before saving.
 - Florida first: Poinciana and Kissimmee. Search uses a radius around the user's location.
