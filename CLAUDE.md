@@ -21,6 +21,10 @@ Full plan: `docs/architecture-plan.md`. If it and this file disagree, ask.
 - Pantry matching (`src/lib/matching.ts`) uses fixed rules. Convert only volume to volume or weight to weight, and show it; flag everything else. Similar names are pointed out, never counted.
 - Shopping list access goes through `src/lib/shopping-list.ts`, with the signed-in user's ID. Ticking an item never changes the pantry.
 - The store directory is files in `src/data`, not a table. Store search is `src/lib/stores.ts`. Show hours only from `checked-stores.ts`, each with a source and date. Never save or log an exact location.
+- Nutrition lives in `src/lib/nutrition`. `ingredients.ts` finds each ingredient in the shared `Ingredient` table and asks USDA (`usda.ts`) at most once about each. `grams.ts` and `totals.ts` never guess: what can't be converted isn't counted, and the reason is shown.
+- The starter list is `src/data/ingredients.ts`. Take food IDs and weights from USDA only, tag allergens by hand, and set `varies` on any food made from several ingredients. The `Ingredient` table is shared, so never put user information in it.
+- Warnings (`warnings.ts`) say "can't verify" for anything unknown. "None found" needs every ingredient verified. Never write "safe" or "allergen free".
+- Nutrition rule access goes through `src/lib/nutrition/rules.ts`, with the signed-in user's ID.
 - Expiry dates have no time. "Today" is Eastern time for now (`src/lib/expiry.ts`).
 - A refit is saved as a copy; the original recipe is never changed.
 - Add database tables only in the slice that needs them.

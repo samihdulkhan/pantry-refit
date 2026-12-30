@@ -16,7 +16,7 @@ export type Match = {
 };
 
 // Words that only describe preparation. "ground", "dried" or "crushed" can mean a different product, so they are not here.
-const PREPARATION = new Set((
+export const PREPARATION = new Set((
   "chopped diced sliced minced drained rinsed peeled halved quartered cubed grated shredded divided melted softened beaten " +
   "packed sifted trimmed thawed seeded cored torn crumbled mashed juiced finely roughly coarsely thinly freshly lightly and"
 ).split(" "));

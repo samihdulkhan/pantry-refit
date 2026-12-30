@@ -2,7 +2,7 @@
 
 Import recipes from links, photos or videos, refit them to pantry stock and nutrition goals, and find missing ingredients at nearby stores.
 
-**Status:** slices 1 to 6 of the [plan](docs/architecture-plan.md). After signing in, you can:
+**Status:** slices 1 to 7 of the [plan](docs/architecture-plan.md). After signing in, you can:
 
 - Add, view, edit and delete recipes, each with an optional picture
 - Import a recipe from a link, then check and correct it before saving. This works on sites that publish schema.org recipe data, and respects `robots.txt`
@@ -11,6 +11,7 @@ Import recipes from links, photos or videos, refit them to pantry stock and nutr
 - Track what is in your pantry, fridge and freezer, with the soonest expiry first. Items are marked when they expire within 7 days or have already expired (Eastern time)
 - See what you have, partly have or are missing for each recipe
 - Send missing ingredients and shortfalls to a shopping list, and tick them off
+- See estimated calories, protein, carbs and fat for each recipe, set your own limits, allergens and excluded ingredients, and get warnings on recipes that break them. The values need a free key, see [Nutrition and warnings](#nutrition-and-warnings)
 - Find Walmart, Aldi, Publix and Sprouts stores near a Florida ZIP code or your location, with links that search each chain's own site for your list
 
 ## How pantry matching works
@@ -23,7 +24,7 @@ Import recipes from links, photos or videos, refit them to pantry stock and nutr
 
 ## Setup
 
-You need [Node.js](https://nodejs.org) (the LTS version). PostgreSQL is downloaded with the project. No API keys are needed, except for photo and video import.
+You need [Node.js](https://nodejs.org) (the LTS version). PostgreSQL is downloaded with the project. No API keys are needed, except for photo import, video import and nutrition values.
 
 1. Install the packages:
    ```bash
@@ -79,6 +80,19 @@ Without keys, everything else still works and the video page says it isn't set u
 - **Cost:** Gemini and YouTube are used on their free plans. Apify's free plan includes $5 of credit a month and stops when it runs out. A TikTok is estimated at 1 to 4 cents, a Reel at 5 cents per minute of speech, and a Reel's on-screen text at 10 to 30 cents.
 - **Privacy:** the app never stores the video or the draft. A TikTok or Reel is held in memory while it is read, and Apify's copy is deleted before that. On Gemini's free plan, Google can use what it reads to improve its products, and people may review it.
 - **Before opening the app to the public:** TikTok and Instagram don't allow automated copying without permission. Remove `APIFY_API_TOKEN` to turn those links off, and check YouTube's rules on storing its data.
+
+## Nutrition and warnings
+
+Values come from [USDA FoodData Central](https://fdc.nal.usda.gov) (public domain). Get a free key at [fdc.nal.usda.gov/api-key-signup](https://fdc.nal.usda.gov/api-key-signup), put it in `.env` as `USDA_API_KEY`, then restart the app. Without it, allergen and exclusion checks still work, but there are no totals.
+
+- **Starter list:** `src/data/ingredients.ts` has common ingredients with their other names, USDA food IDs, weights and allergen tags. The IDs and weights are USDA's. The allergen tags were assigned by hand.
+- **Other ingredients:** USDA is searched, and a food is only used when its name matches exactly. Its allergens stay "can't verify".
+- **Lookups are saved:** USDA is asked about each ingredient once, including when it has no match. It allows about 1,000 requests an hour.
+- **Totals are estimates:** weights such as grams and ounces convert exactly. Cups, spoons and pieces use a typical weight. Cans, packages and ingredients without an amount aren't counted. Bones, peel and shells are counted as food when given by weight, so those totals can be too high.
+- **Limits:** one serving is compared with each limit. While any ingredient isn't counted, a limit that isn't already broken shows "can't verify".
+- **Allergens:** the FDA's nine. Foods whose recipe depends on the brand, such as bread or broth, can't be verified beyond what they always contain. Wheat isn't gluten: barley and rye aren't flagged. Coconut isn't counted as a tree nut, so exclude it by name if you need to.
+- **Never relied on alone:** fixed rules make these checks, not AI, and only the ingredient list is read. With an allergy, always read the labels.
+- **Privacy:** USDA receives short ingredient names only. Your rules are only visible to you.
 
 ## Store directory
 

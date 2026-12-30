@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { AddToListButton } from "@/components/add-to-list-button";
 import { DeleteButton } from "@/components/delete-button";
+import { NutritionSection } from "@/components/nutrition-section";
 import type { Match } from "@/lib/matching";
 import { getRecipe, photoUrl } from "@/lib/recipes";
 import { requireUser } from "@/lib/session";
@@ -40,6 +42,13 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
       </div>
       {photo && <Image src={photo} alt={`Picture of ${recipe.title}`} width={640} height={400} unoptimized className="max-h-96 w-full rounded-md object-cover" />}
       {recipe.description && <p className="whitespace-pre-line">{recipe.description}</p>}
+      <section>
+        <h2 className="mb-2 text-xl font-semibold">Nutrition and warnings</h2>
+        {/* A first lookup can take a few seconds, so the rest of the page doesn't wait for it. */}
+        <Suspense fallback={<p role="status">Checking nutrition and allergens…</p>}>
+          <NutritionSection userId={user.id} recipe={recipe} />
+        </Suspense>
+      </section>
       <section>
         <h2 className="mb-2 text-xl font-semibold">Ingredients</h2>
         <p className="mb-2 text-sm text-stone-600">Compared with your pantry, for {recipe.servings} {recipe.servings === 1 ? "serving" : "servings"}.</p>

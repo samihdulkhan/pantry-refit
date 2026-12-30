@@ -7,13 +7,13 @@
 ## 1. Database schema
 Version one:
 - **User**, plus the sign-in library's session tables
-- **Ingredient** (shared list, added by the nutrition slice; pantry matching compares names without it): name, aliases, category, grams per ml, grams per piece, USDA food ID, nutrients per 100 g, allergen tags
+- **Ingredient** (shared list, added by the nutrition slice; pantry matching compares names without it): name, aliases, category, grams per ml, grams per piece, USDA food ID, nutrients per 100 g, allergen tags, and whether other allergens can be ruled out. Filled from a starter list in `src/data` and from USDA lookups
 - **Recipe**: user, title, description, servings, time (as written), steps, source URL, cuisine, `parentRecipeId` (a refit is saved as a copy; the original stays intact)
 - **RecipePhoto**: recipe, JPEG data (one optional picture per recipe, kept until the user removes it; separate from import photos)
-- **RecipeIngredient**: recipe, original text, quantity, unit, optional ingredient link, match confidence, optional flag
+- **RecipeIngredient**: recipe, original text, quantity, unit. Nutrition finds the ingredient by name when the page opens, so nothing is linked
 - **ImportCount**: user, kind (photo or video), day, count, for the daily limits. There is no import table: drafts stay in the browser until they are saved
 - **PantryItem**: user, name, quantity (typed and rounded), unit, location, expiry date. The ingredient link and `isLeftover` are added by the slices that need them
-- **NutritionRule**: user, kind (allergen/avoid/min/max), target (such as peanut or sodium), amount per serving
+- **NutritionRule**: user, kind (most per serving, most per day, allergen, avoid), target (such as calories or peanuts), amount
 - **ShoppingItem**: user, name, amount, unit, note, source recipe, checked. One list per user, so there is no separate list table
 - **User** additions with the store slice: last ZIP code and search radius in miles. An exact location is never saved
 - No **Store** table: the directory is files in the project (`src/data`), from OpenStreetMap and the US Census, with hours checked by hand for local stores
@@ -36,7 +36,6 @@ Version one:
 - `POST /api/imports` (link), `POST /api/imports/photo` (photo) and `POST /api/imports/video` (video link or pasted text). Each returns a draft and saves nothing
 - `POST /api/recipes` (manual entry), `PATCH|DELETE /api/recipes/[id]`, `GET /api/recipes/[id]/photo`
 - `POST /api/recipes/[id]/refit` (preview), `POST /api/recipes/[id]/refit/save`
-- `GET /api/ingredients?q=` (search)
 - `POST /api/pantry`, `PATCH|DELETE /api/pantry/[id]`
 - `PUT /api/nutrition-rules`
 - `POST /api/shopping-list/from-recipe`, `PATCH|DELETE /api/shopping-list/items/[id]`, `DELETE /api/shopping-list/checked`

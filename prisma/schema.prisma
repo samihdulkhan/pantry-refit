@@ -9,22 +9,23 @@ datasource db {
 
 // User, Session, Account and Verification follow Better Auth's required shape.
 model User {
-  id            String         @id @default(cuid())
-  name          String
-  email         String         @unique
-  emailVerified Boolean        @default(false)
-  image         String?
+  id             String          @id @default(cuid())
+  name           String
+  email          String          @unique
+  emailVerified  Boolean         @default(false)
+  image          String?
   // The last store search, until the user forgets it. An exact location is never stored.
-  storeZip      String?
-  storeMiles    Int?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  sessions      Session[]
-  accounts      Account[]
-  recipes       Recipe[]
-  pantryItems   PantryItem[]
-  shoppingItems ShoppingItem[]
-  importCounts  ImportCount[]
+  storeZip       String?
+  storeMiles     Int?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  sessions       Session[]
+  accounts       Account[]
+  recipes        Recipe[]
+  pantryItems    PantryItem[]
+  shoppingItems  ShoppingItem[]
+  importCounts   ImportCount[]
+  nutritionRules NutritionRule[]
 }
 
 model Session {
@@ -174,4 +175,53 @@ model ImportCount {
   count  Int
 
   @@id([userId, kind])
+}
+
+// Shared by every user, so it holds no user information. Names come from src/data/ingredients.ts,
+// or from a recipe when USDA was asked about an ingredient that isn't there.
+model Ingredient {
+  id                String    @id @default(cuid())
+  // The name in the form used for comparing, such as "green onion".
+  key               String    @unique
+  name              String
+  // Other names, in the same form as the key.
+  aliases           String[]
+  category          String?
+  gramsPerMl        Float?
+  gramsPerPiece     Float?
+  // The USDA food its nutrients come from, and USDA's own name for it.
+  fdcId             Int?
+  foodName          String?
+  // Per 100 g. All four are set, or none.
+  calories          Float?
+  protein           Float?
+  carbs             Float?
+  fat               Float?
+  // When USDA answered, even if it had nothing. Set means it is never asked again.
+  lookedUpAt        DateTime?
+  // Allergens it is known to contain.
+  allergens         String[]
+  // False means other allergens can't be ruled out, such as when the recipe depends on the brand.
+  allergensVerified Boolean   @default(false)
+  updatedAt         DateTime  @updatedAt
+}
+
+enum NutritionRuleKind {
+  MAX_PER_SERVING
+  MAX_PER_DAY
+  ALLERGEN
+  AVOID
+}
+
+model NutritionRule {
+  id     String            @id @default(cuid())
+  kind   NutritionRuleKind
+  // "calories", "protein", "carbs" or "fat", an allergen, or the ingredient to avoid.
+  target String
+  // Calories or grams. Empty for allergens and ingredients to avoid.
+  amount Int?
+  userId String
+  user   User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, kind, target])
 }

@@ -6,10 +6,10 @@ export async function callService(name: string, url: string, init: RequestInit &
   const { timeoutMs = 30_000, ...options } = init;
   try {
     const response = await fetch(url, { redirect: "error", ...options, signal: AbortSignal.timeout(timeoutMs) });
-    if (!response.ok) console.error("Video import:", name, "answered", response.status);
+    if (!response.ok) console.error("Outside service:", name, "answered", response.status);
     return response;
   } catch (error) {
-    console.error("Video import:", name, "failed", error instanceof Error ? error.name : "");
+    console.error("Outside service:", name, "failed", error instanceof Error ? error.name : "");
     throw new ServiceError();
   }
 }
