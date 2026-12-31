@@ -2,7 +2,7 @@
 
 Import recipes from links, photos or videos, refit them to pantry stock and nutrition goals, and find missing ingredients at nearby stores.
 
-**Status:** slices 1 to 7 of the [plan](docs/architecture-plan.md). After signing in, you can:
+**Status:** slices 1 to 8 of the [plan](docs/architecture-plan.md). After signing in, you can:
 
 - Add, view, edit and delete recipes, each with an optional picture
 - Import a recipe from a link, then check and correct it before saving. This works on sites that publish schema.org recipe data, and respects `robots.txt`
@@ -12,6 +12,7 @@ Import recipes from links, photos or videos, refit them to pantry stock and nutr
 - See what you have, partly have or are missing for each recipe
 - Send missing ingredients and shortfalls to a shopping list, and tick them off
 - See estimated calories, protein, carbs and fat for each recipe, set your own limits, allergens and excluded ingredients, and get warnings on recipes that break them. The values need a free key, see [Nutrition and warnings](#nutrition-and-warnings)
+- Refit a recipe: change the servings, swap ingredients, compare before and after, and save the result as a copy. See [Refit](#refit)
 - Find Walmart, Aldi, Publix and Sprouts stores near a Florida ZIP code or your location, with links that search each chain's own site for your list
 
 ## How pantry matching works
@@ -93,6 +94,18 @@ Values come from [USDA FoodData Central](https://fdc.nal.usda.gov) (public domai
 - **Allergens:** the FDA's nine. Foods whose recipe depends on the brand, such as bread or broth, can't be verified beyond what they always contain. Wheat isn't gluten: barley and rye aren't flagged. Coconut isn't counted as a tree nut, so exclude it by name if you need to.
 - **Never relied on alone:** fixed rules make these checks, not AI, and only the ingredient list is read. With an allergy, always read the labels.
 - **Privacy:** USDA receives short ingredient names only. Your rules are only visible to you.
+
+## Refit
+
+Open a recipe and choose **Refit**. The preview saves no recipe, and the original is never changed.
+
+- **Scaling is exact:** 1/3 cup doubled is 2/3 cup. An amount with no clean fraction is rounded and marked "about".
+- **Units change only when the result is exact and easier to measure,** such as 1/8 cup to 2 tbsp. This covers teaspoons, tablespoons and cups, and ounces and pounds.
+- **Not scaled:** ingredients to taste or without one clear amount, such as "2 to 3 eggs". Numbers inside an ingredient's name don't change either. The preview says so.
+- **Swaps:** you choose the replacement and its amount for the original servings. The app doesn't suggest substitutes or check whether a swap will cook well.
+- **Nutrition change:** shows "can't verify" when a swapped ingredient isn't counted, because the totals would look lower than they are.
+- **Steps are copied as they are,** including any amounts, times and pan sizes. Steps that may mention a swapped ingredient are pointed out.
+- **The copy** keeps the picture, description, time and source link, and links to the original. It stays if the original is deleted.
 
 ## Store directory
 

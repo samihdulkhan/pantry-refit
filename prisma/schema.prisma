@@ -73,24 +73,29 @@ model Verification {
 }
 
 model Recipe {
-  id            String             @id @default(cuid())
-  title         String
-  description   String?
+  id             String             @id @default(cuid())
+  title          String
+  description    String?
   // The page an imported recipe came from.
-  sourceUrl     String?
-  servings      Int
+  sourceUrl      String?
+  servings       Int
   // As written, such as "Prep 10 min, cook 30 min".
-  time          String?
-  steps         String[]
-  createdAt     DateTime           @default(now())
-  updatedAt     DateTime           @updatedAt
-  userId        String
-  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  ingredients   RecipeIngredient[]
-  photo         RecipePhoto?
-  shoppingItems ShoppingItem[]
+  time           String?
+  steps          String[]
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  userId         String
+  user           User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ingredients    RecipeIngredient[]
+  photo          RecipePhoto?
+  shoppingItems  ShoppingItem[]
+  // The recipe a refit was made from. The refit stays when that recipe is deleted.
+  parentRecipeId String?
+  parent         Recipe?            @relation("Refits", fields: [parentRecipeId], references: [id], onDelete: SetNull)
+  refits         Recipe[]           @relation("Refits")
 
   @@index([userId, createdAt])
+  @@index([parentRecipeId])
 }
 
 // Kept apart from Recipe so listing recipes never loads the pictures.

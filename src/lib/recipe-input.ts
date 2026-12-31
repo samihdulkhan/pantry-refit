@@ -31,7 +31,7 @@ export function typedAmount(originalText: string, quantity: number | null) {
   return String(quantity);
 }
 
-const ingredientSchema = z.object({
+export const ingredientSchema = z.object({
   amount: z
     .string()
     .trim()
@@ -52,7 +52,7 @@ export const recipeInputSchema = z.object({
   description: z.string().trim().max(2000, "Keep the description under 2,000 characters").optional(),
   // Only used when a recipe is first saved. Editing never changes it.
   sourceUrl: z.url({ protocol: /^https?$/, error: "The source must be a website link" }).max(2000).optional(),
-  servings: z.number("Servings must be a number").int("Servings must be a whole number").min(1, "Servings must be at least 1").max(100),
+  servings: z.number("Servings must be a number").int("Servings must be a whole number").min(1, "Servings must be at least 1").max(100, "Servings can be at most 100"),
   // As written, such as "Prep 10 min, cook 30 min".
   time: z.string().trim().max(100, "Keep the time under 100 characters").optional(),
   ingredients: z.array(ingredientSchema).min(1, "Add at least one ingredient").max(100),

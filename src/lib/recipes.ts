@@ -20,7 +20,8 @@ export function photoUrl(recipe: { id: string; photo: { updatedAt: Date } | null
   return recipe.photo && `/api/recipes/${recipe.id}/photo?v=${recipe.photo.updatedAt.getTime()}`;
 }
 
-export function createRecipe(userId: string, input: RecipeInput) {
+/** `parentRecipeId` is the recipe a refit was made from, which must be the user's own. */
+export function createRecipe(userId: string, input: RecipeInput, parentRecipeId: string | null = null) {
   return db.recipe.create({
     data: {
       userId,
@@ -30,6 +31,7 @@ export function createRecipe(userId: string, input: RecipeInput) {
       servings: input.servings,
       time: input.time || null,
       steps: input.steps,
+      parentRecipeId,
       ingredients: { create: ingredientRows(input.ingredients) },
       photo: input.photo ? { create: { data: Buffer.from(input.photo, "base64") } } : undefined,
     },
@@ -47,7 +49,7 @@ export function listRecipes(userId: string) {
 export function getRecipe(userId: string, id: string) {
   return db.recipe.findFirst({
     where: { id, userId },
-    include: { photo: photoVersion, ingredients: { orderBy: { position: "asc" } } },
+    include: { photo: photoVersion, parent: { select: { id: true, title: true } }, ingredients: { orderBy: { position: "asc" } } },
   });
 }
 

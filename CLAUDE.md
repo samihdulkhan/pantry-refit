@@ -26,7 +26,8 @@ Full plan: `docs/architecture-plan.md`. If it and this file disagree, ask.
 - Warnings (`warnings.ts`) say "can't verify" for anything unknown. "None found" needs every ingredient verified. Never write "safe" or "allergen free".
 - Nutrition rule access goes through `src/lib/nutrition/rules.ts`, with the signed-in user's ID.
 - Expiry dates have no time. "Today" is Eastern time for now (`src/lib/expiry.ts`).
-- A refit is saved as a copy; the original recipe is never changed.
+- A refit is saved as a copy with `parentRecipeId`; the original recipe is never changed. The logic is in `src/lib/refit`. Preview saves no recipe, and saving works everything out again from the original, never from amounts sent by the browser.
+- Scaling (`scale.ts`) uses whole-number fractions. Change a unit only when it is exact, mark rounded amounts, and say what wasn't scaled. Never suggest a substitute or its amount.
 - Add database tables only in the slice that needs them.
 
 ## Build order

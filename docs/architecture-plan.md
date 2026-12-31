@@ -26,7 +26,7 @@ Later:
 Version one:
 - `/` landing and sign-in; `/recipes` saved recipes, with a "use it soon" sort
 - `/recipes/import` paste a link, `/recipes/import/photo` upload a photo, or `/recipes/import/video` paste a video link, then review and correct the draft
-- `/recipes/[id]` recipe, pantry match, nutrition; `/recipes/[id]/refit` scale and swap, before/after
+- `/recipes/[id]` recipe, pantry match, nutrition; `/recipes/[id]/refit` scale and swap, before/after, save as a copy
 - `/pantry` stock and expiry dates; `/shopping` missing ingredients; `/stores` nearby stores; `/settings` nutrition rules, location and radius
 
 Later: `/stores/compare`, `/receipts`, `/receipts/[id]`
@@ -35,7 +35,7 @@ Later: `/stores/compare`, `/receipts`, `/receipts/[id]`
 Version one:
 - `POST /api/imports` (link), `POST /api/imports/photo` (photo) and `POST /api/imports/video` (video link or pasted text). Each returns a draft and saves nothing
 - `POST /api/recipes` (manual entry), `PATCH|DELETE /api/recipes/[id]`, `GET /api/recipes/[id]/photo`
-- `POST /api/recipes/[id]/refit` (preview), `POST /api/recipes/[id]/refit/save`
+- `POST /api/recipes/[id]/refit` (preview, saves no recipe), `POST /api/recipes/[id]/refit/save` (works it out again and saves a copy)
 - `POST /api/pantry`, `PATCH|DELETE /api/pantry/[id]`
 - `PUT /api/nutrition-rules`
 - `POST /api/shopping-list/from-recipe`, `PATCH|DELETE /api/shopping-list/items/[id]`, `DELETE /api/shopping-list/checked`

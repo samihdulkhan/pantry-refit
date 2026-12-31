@@ -5,17 +5,10 @@ import { Suspense } from "react";
 import { AddToListButton } from "@/components/add-to-list-button";
 import { DeleteButton } from "@/components/delete-button";
 import { NutritionSection } from "@/components/nutrition-section";
-import type { Match } from "@/lib/matching";
+import { PantryBadge } from "@/components/pantry-badge";
 import { getRecipe, photoUrl } from "@/lib/recipes";
 import { requireUser } from "@/lib/session";
 import { countItemsFromRecipe, matchRecipe } from "@/lib/shopping-list";
-
-const LABELS: Record<Match["status"], { text: string; style: string }> = {
-  have: { text: "Have", style: "bg-green-100 text-green-900" },
-  partial: { text: "Partial", style: "bg-amber-100 text-amber-900" },
-  missing: { text: "Missing", style: "bg-red-100 text-red-900" },
-  check: { text: "Check units", style: "bg-sky-100 text-sky-900" },
-};
 
 export default async function RecipePage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
@@ -35,8 +28,10 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
             From <a href={recipe.sourceUrl} target="_blank" rel="noopener noreferrer" className="link">{new URL(recipe.sourceUrl).hostname}</a>
           </p>
         )}
+        {recipe.parent && <p className="text-stone-600">Refit of <Link href={`/recipes/${recipe.parent.id}`} className="link">{recipe.parent.title}</Link></p>}
         <div className="mt-4 flex items-center gap-4">
-          <Link href={`/recipes/${recipe.id}/edit`} className="button">Edit</Link>
+          <Link href={`/recipes/${recipe.id}/refit`} className="button">Refit</Link>
+          <Link href={`/recipes/${recipe.id}/edit`} className="link">Edit</Link>
           <DeleteButton url={`/api/recipes/${recipe.id}`} name={recipe.title} returnTo="/recipes" />
         </div>
       </div>
@@ -61,7 +56,7 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
                   <p>{item.originalText}</p>
                   {notes.map((note) => <p key={note} className="text-sm text-stone-600">{note}</p>)}
                 </div>
-                <span className={`shrink-0 rounded-md px-2 py-0.5 text-sm font-medium ${LABELS[status].style}`}>{LABELS[status].text}</span>
+                <PantryBadge status={status} />
               </li>
             );
           })}
