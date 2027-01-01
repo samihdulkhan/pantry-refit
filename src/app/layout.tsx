@@ -21,6 +21,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <nav className="flex flex-wrap gap-x-4 gap-y-1">
                 <Link href="/recipes" className="link">Recipes</Link>
                 <Link href="/pantry" className="link">Pantry</Link>
+                <Link href="/use-soon" className="link">Use soon</Link>
                 <Link href="/shopping" className="link">Shopping</Link>
                 <Link href="/stores" className="link">Stores</Link>
                 <Link href="/settings" className="link">Settings</Link>

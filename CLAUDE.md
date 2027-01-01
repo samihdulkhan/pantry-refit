@@ -28,6 +28,7 @@ Full plan: `docs/architecture-plan.md`. If it and this file disagree, ask.
 - Expiry dates have no time. "Today" is Eastern time for now (`src/lib/expiry.ts`).
 - A refit is saved as a copy with `parentRecipeId`; the original recipe is never changed. The logic is in `src/lib/refit`. Preview saves no recipe, and saving works everything out again from the original, never from amounts sent by the browser.
 - Scaling (`scale.ts`) uses whole-number fractions. Change a unit only when it is exact, mark rounded amounts, and say what wasn't scaled. Never suggest a substitute or its amount.
+- Use it soon (`src/lib/use-soon.ts`) ranks recipes by fixed points and matches only through `matchPantry`. Expired items score there, but never count as stock anywhere else.
 - Add database tables only in the slice that needs them.
 
 ## Build order

@@ -24,7 +24,7 @@ Later:
 
 ## 2. Pages
 Version one:
-- `/` landing and sign-in; `/recipes` saved recipes, with a "use it soon" sort
+- `/` landing and sign-in; `/recipes` saved recipes; `/use-soon` expiring items and the recipes that use them
 - `/recipes/import` paste a link, `/recipes/import/photo` upload a photo, or `/recipes/import/video` paste a video link, then review and correct the draft
 - `/recipes/[id]` recipe, pantry match, nutrition; `/recipes/[id]/refit` scale and swap, before/after, save as a copy
 - `/pantry` stock and expiry dates; `/shopping` missing ingredients; `/stores` nearby stores; `/settings` nutrition rules, location and radius
@@ -53,7 +53,7 @@ Each slice works from screen to database, has tests, and is usable before the ne
 6. **Photo and video import:** AI fills the same review screen, with a daily limit per user. Photos and videos are never stored. Videos come from YouTube, TikTok and Instagram Reels; the page text, creator's comments, speech and on-screen text are copied separately, and conflicts are left for the user
 7. **Nutrition:** USDA data, rules, warnings on recipes
 8. **Refit:** scale servings, swap ingredients, save as a copy
-9. **Use it soon:** rank recipes by expiring items and leftovers. **Version one ends here.**
+9. **Use it soon:** rank recipes by expiring items (marking leftovers isn't built). **Version one ends here.**
 10. **Live prices and stock:** one provider, then basket comparison
 11. **Receipts:** photo → review → pantry update and price check
 12. **Cultural adaptation:** suggestions that keep a dish's defining ingredients and explain each swap

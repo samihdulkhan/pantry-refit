@@ -2,13 +2,14 @@
 
 Import recipes from links, photos or videos, refit them to pantry stock and nutrition goals, and find missing ingredients at nearby stores.
 
-**Status:** slices 1 to 8 of the [plan](docs/architecture-plan.md). After signing in, you can:
+**Status:** version one, slices 1 to 9 of the [plan](docs/architecture-plan.md). After signing in, you can:
 
 - Add, view, edit and delete recipes, each with an optional picture
 - Import a recipe from a link, then check and correct it before saving. This works on sites that publish schema.org recipe data, and respects `robots.txt`
 - Import a recipe from a photo (JPG, PNG or WebP, up to 10 MB), then check and correct it before saving. This needs an AI key, see [Photo import](#photo-import)
 - Import a recipe from a YouTube video, YouTube Short, TikTok or Instagram Reel, see where each part came from, and settle anything the sources disagree on before saving. This needs free keys, see [Video import](#video-import)
 - Track what is in your pantry, fridge and freezer, with the soonest expiry first. Items are marked when they expire within 7 days or have already expired (Eastern time)
+- See what expires soonest, and which of your recipes use it up. See [Use it soon](#use-it-soon)
 - See what you have, partly have or are missing for each recipe
 - Send missing ingredients and shortfalls to a shopping list, and tick them off
 - See estimated calories, protein, carbs and fat for each recipe, set your own limits, allergens and excluded ingredients, and get warnings on recipes that break them. The values need a free key, see [Nutrition and warnings](#nutrition-and-warnings)
@@ -19,7 +20,7 @@ Import recipes from links, photos or videos, refit them to pantry stock and nutr
 
 - **Names must match.** Capitals, simple plurals and preparation words after a comma are ignored, so "onion, chopped" matches "Onions". "Rice" doesn't count as "long-grain rice", but the recipe page points it out.
 - **Units convert only when the math is exact:** volume to volume (US measures) or weight to weight. Anything else, such as cups and packages, is marked "Check units".
-- **Expired items don't count.**
+- **Expired items don't count,** except on the [Use it soon](#use-it-soon) page.
 - **Each recipe is checked on its own.** If two recipes both need your last 2 eggs, both show "Have".
 - **The list doesn't update by itself.** After changing your pantry or recipe, press **Update shopping list** on the recipe page. Ticking an item doesn't add it to your pantry.
 
@@ -106,6 +107,15 @@ Open a recipe and choose **Refit**. The preview saves no recipe, and the origina
 - **Nutrition change:** shows "can't verify" when a swapped ingredient isn't counted, because the totals would look lower than they are.
 - **Steps are copied as they are,** including any amounts, times and pan sizes. Steps that may mention a swapped ingredient are pointed out.
 - **The copy** keeps the picture, description, time and source link, and links to the original. It stays if the original is deleted.
+
+## Use it soon
+
+Lists pantry items that have an expiry date, expired ones first, then ranks your saved recipes by how well they use them up.
+
+- **Points:** each matched ingredient scores by the days left on its pantry item. Expired or up to 2 days left is 3 points, 3 to 5 days is 2, and 6 to 7 days is 1. Anything else is 0, and recipes that score 0 aren't shown.
+- **Ties** go to the recipe with more matched ingredients, then by title.
+- **Matching** follows the same rules as the recipe page. Have, Partial and Check units all count as matched. When several items match, the one that expires first counts.
+- **Expired items score here** so they aren't forgotten, but recipe pages still don't count them as stock. The app can't tell if food is still good, so check it before you cook.
 
 ## Store directory
 

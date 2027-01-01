@@ -15,12 +15,24 @@ export function addDays(date: string, days: number) {
   return new Date(Date.parse(date) + days * DAY_MS).toISOString().slice(0, 10);
 }
 
+/** Whole days until an item expires: 0 on its expiry date, below 0 once it has expired. */
+export function daysLeft(expiresOn: string, currentDate: string) {
+  return (Date.parse(expiresOn) - Date.parse(currentDate)) / DAY_MS;
+}
+
+/** Days left in plain words, such as "2 days left" or "Expired 1 day ago". */
+export function daysLeftText(days: number) {
+  if (days === 0) return "Expires today";
+  const count = `${Math.abs(days)} ${Math.abs(days) === 1 ? "day" : "days"}`;
+  return days < 0 ? `Expired ${count} ago` : `${count} left`;
+}
+
 /** An item is still good on its expiry date, and expired the day after. */
 export function expiryStatus(expiresOn: string | null, currentDate: string): "expired" | "soon" | null {
   if (expiresOn === null) return null;
-  const daysLeft = (Date.parse(expiresOn) - Date.parse(currentDate)) / DAY_MS;
-  if (daysLeft < 0) return "expired";
-  return daysLeft <= SOON_DAYS ? "soon" : null;
+  const days = daysLeft(expiresOn, currentDate);
+  if (days < 0) return "expired";
+  return days <= SOON_DAYS ? "soon" : null;
 }
 
 export function formatDate(date: string) {

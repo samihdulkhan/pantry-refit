@@ -1,3 +1,4 @@
+import type { RecipeIngredient } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { ingredientText, parseAmount, typedAmount, type RecipeInput } from "@/lib/recipe-input";
 
@@ -57,6 +58,23 @@ export function getRecipePhoto(userId: string, id: string) {
   return db.recipePhoto.findFirst({ where: { recipeId: id, recipe: { userId } } });
 }
 
+function toIngredientInput({ originalText, quantity, unit, name }: Pick<RecipeIngredient, "originalText" | "quantity" | "unit" | "name">) {
+  return { amount: typedAmount(originalText, quantity?.toNumber() ?? null), unit: unit ?? "", name };
+}
+
+/** Every recipe with its ingredients, for comparing them all with the pantry. */
+export async function listRecipeIngredients(userId: string) {
+  const recipes = await db.recipe.findMany({
+    where: { userId },
+    select: { id: true, title: true, ingredients: { orderBy: { position: "asc" }, select: { originalText: true, quantity: true, unit: true, name: true } } },
+  });
+  return recipes.map(({ id, title, ingredients }) => ({
+    id,
+    title,
+    ingredients: ingredients.map((row) => ({ ...toIngredientInput(row), text: row.originalText })),
+  }));
+}
+
 /** The recipe in the shape the form uses, for editing. */
 export function toRecipeInput(recipe: NonNullable<Awaited<ReturnType<typeof getRecipe>>>): RecipeInput {
   return {
@@ -65,11 +83,7 @@ export function toRecipeInput(recipe: NonNullable<Awaited<ReturnType<typeof getR
     servings: recipe.servings,
     time: recipe.time ?? undefined,
     steps: recipe.steps,
-    ingredients: recipe.ingredients.map(({ originalText, quantity, unit, name }) => ({
-      amount: typedAmount(originalText, quantity?.toNumber() ?? null),
-      unit: unit ?? "",
-      name,
-    })),
+    ingredients: recipe.ingredients.map(toIngredientInput),
   };
 }
 
